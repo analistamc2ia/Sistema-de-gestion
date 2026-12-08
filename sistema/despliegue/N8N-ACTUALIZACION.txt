@@ -1,0 +1,47 @@
+Actualización de n8n — 28 de octubre de 2026
+
+Instalación local actualizada de 2.36.9 a 2.45.5, versión estable publicada
+por n8n con las correcciones de seguridad del comunicado del 28/10/2026.
+
+Imagen oficial de origen:
+docker.n8n.io/n8nio/n8n:2.45.5
+Digest: sha256:9f6d0a5987ab5a297c4b0b38fbf1a22285dd1364551478e93f03d506908fa74c
+Etiqueta local para instalación y migración sin descargar otra versión:
+sg-snapshot/n8n:20261028-2.45.5
+
+compose.local.json conserva los puertos, volúmenes, redes, archivo de
+variables y política de reinicio existentes. Solo cambia la imagen de n8n.
+El arranque del sistema y el paquete de migración usan esa configuración.
+Los flujos continúan usando sus credenciales y proveedores existentes.
+
+Comprobaciones realizadas:
+- Arranque y migración de una copia de la base, sin red ni puertos publicados.
+- 11 flujos conservados, de los que 8 están activos/publicados.
+- 7 credenciales cifradas y la clave de cifrado original conservadas.
+- Usuarios, proyectos y asignaciones de acceso conservados.
+- Conexión a Groq y generación de una respuesta de prueba.
+- Lector visual de prueba: recepción de PDF y finalización sin envíos.
+- Editor de n8n y versión 2.45.5 verificados desde la interfaz.
+- No se encontraron nodos Function, Function Item, LangChain Code ni Edit Image
+  en los flujos guardados. No se desactivaron las nuevas protecciones de n8n.
+
+En las pruebas de búsqueda de referencias públicas se recibió un rechazo por
+falta de extractos verificables. El mismo rechazo se reprodujo con la versión
+anterior 2.36.9, en una copia con únicamente el puente activo. Se conserva el
+filtro de fuentes; esa limitación requiere una revisión independiente.
+
+Respaldo previo privado y datos para reversión:
+C:\xampp\sistema-backups\actualizar-n8n-20261028
+Incluye respaldo completo verificado, configuración anterior, imagen anterior
+identificada, base final coherente y clave original en reversion-n8n.
+La copia de ensayo y la comparación anterior están separadas de los datos vivos.
+
+Si se necesita revertir una migración de base, no basta con cambiar la imagen:
+hay que detener n8n y restaurar también la copia anterior coherente de la base,
+con su clave de cifrado original. Conservar antes cualquier dato posterior que
+se desee recuperar. La etiqueta anterior permanece disponible localmente.
+
+Referencias del proveedor:
+https://community.n8n.io/t/security-update-28-october-2026/325135
+https://github.com/n8n-io/n8n/security/advisories/GHSA-gx3v-3x3v-f8r5
+https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/update-n8n.md

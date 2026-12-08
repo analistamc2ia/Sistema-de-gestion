@@ -1,0 +1,118 @@
+{
+  "updatedAt": "2026-11-04T16:47:39.000Z",
+  "createdAt": "2026-09-15T03:29:21.686Z",
+  "id": "nQ4oEah4rrLDQxqW",
+  "name": "Notificaciones de paro",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "notificar-paro",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3c7436b2-2b68-4cf4-9b72-221380f858de",
+      "name": "Webhook",
+      "webhookId": "36b0c4b7-f262-4621-90ff-20744ea93ef5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\n\nconst linea = body.linea || 'No especificada';\nconst tipo = body.tipo || 'No especificado';\nconst descripcion = body.descripcion || 'Sin descripción';\nconst operador = body.operador || 'No especificado';\nconst hora = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });\n\nconst mensaje = `PARO DE LINEA DETECTADO\n\nLinea: ${linea}\nTipo de paro: ${tipo}\nHora: ${hora}\nReporto: ${operador}\nDescripcion: ${descripcion}\n\nFavor de atender a la brevedad.`;\n\nreturn [{\n  json: {\n    mensaje: mensaje,\n    linea: linea,\n    tipo: tipo,\n    hora: hora\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c9c45811-0185-48e0-8a98-2796cfc90b4d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8080/message/sendText/produccion2",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<SECRETO>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "<ID_GRUPO_WHATSAPP>@g.us"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.mensaje }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ad8ea49b-4ba8-4b66-a493-b25a44fd91c4",
+      "name": "HTTP Request"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "bc24549a-e40d-4237-b6e8-69a953175d6a",
+  "activeVersionId": "bc24549a-e40d-4237-b6e8-69a953175d6a",
+  "versionCounter": 21,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

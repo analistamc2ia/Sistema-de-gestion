@@ -1,0 +1,150 @@
+{
+  "name": "sistema-servidor",
+  "services": {
+    "n8n": {
+      "image": "sg-server/n8n:20261104-2.45.7",
+      "container_name": "sistema-n8n",
+      "restart": "unless-stopped",
+      "network_mode": "host",
+      "group_add": [
+        "33"
+      ],
+      "environment": {
+        "N8N_SECURE_COOKIE": "false",
+        "N8N_HOST": "10.17.9.123",
+        "N8N_PROTOCOL": "http",
+        "WEBHOOK_URL": "http://10.17.9.123:5678/",
+        "GENERIC_TIMEZONE": "America/Mexico_City",
+        "TZ": "America/Mexico_City",
+        "NODE_FUNCTION_ALLOW_EXTERNAL": "*",
+        "NODE_FUNCTION_ALLOW_BUILTIN": "*",
+        "N8N_COMMUNITY_PACKAGES_ENABLED": "true",
+        "N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE": "true",
+        "NODE_OPTIONS": "--max-old-space-size=384",
+        "N8N_CONCURRENCY_PRODUCTION_LIMIT": "2",
+        "N8N_RUNNERS_MAX_CONCURRENCY": "1"
+      },
+      "volumes": [
+        "/srv/sistema/n8n:/home/node/.n8n",
+        "/srv/sistema/documentos:/documentos"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "stop_grace_period": "60s",
+      "mem_limit": "700m",
+      "memswap_limit": "1200m"
+    },
+    "chromadb": {
+      "image": "sg-snapshot/chromadb:20261022",
+      "container_name": "sistema-chromadb",
+      "restart": "unless-stopped",
+      "ports": [
+        "127.0.0.1:8000:8000"
+      ],
+      "volumes": [
+        "/srv/sistema/sistema-private/stack/chroma-data:/data"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "mem_limit": "180m",
+      "memswap_limit": "300m",
+      "pull_policy": "never"
+    },
+    "evolution-postgres": {
+      "image": "sg-snapshot/evolution-postgres:20261022",
+      "container_name": "sistema-evolution-postgres",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "/srv/sistema/sistema-private/stack/evolution-postgres.env",
+          "format": "raw"
+        }
+      ],
+      "volumes": [
+        "/srv/sistema/evolution-postgres:/var/lib/postgresql/data"
+      ],
+      "command": [
+        "postgres",
+        "-c",
+        "shared_buffers=32MB",
+        "-c",
+        "max_connections=20",
+        "-c",
+        "work_mem=2MB"
+      ],
+      "networks": [
+        "whatsapp"
+      ],
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""
+        ],
+        "interval": "5s",
+        "timeout": "3s",
+        "retries": 20
+      },
+      "mem_limit": "200m",
+      "memswap_limit": "400m",
+      "pull_policy": "never"
+    },
+    "evolution-api": {
+      "image": "sg-snapshot/evolution-api:20261022",
+      "container_name": "sistema-evolution-api",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "/srv/sistema/sistema-private/stack/evolution-api.env",
+          "format": "raw"
+        }
+      ],
+      "ports": [
+        "127.0.0.1:8080:8080"
+      ],
+      "volumes": [
+        "/srv/sistema/sistema-private/stack/evolution-instances:/evolution/instances"
+      ],
+      "networks": [
+        "whatsapp"
+      ],
+      "depends_on": {
+        "evolution-postgres": {
+          "condition": "service_healthy"
+        }
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "mem_limit": "400m",
+      "memswap_limit": "700m",
+      "pull_policy": "never",
+      "extra_hosts": [
+        "host.docker.internal:host-gateway"
+      ]
+    }
+  },
+  "networks": {
+    "whatsapp": {}
+  }
+}

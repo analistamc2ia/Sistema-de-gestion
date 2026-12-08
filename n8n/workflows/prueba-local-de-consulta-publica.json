@@ -1,0 +1,89 @@
+{
+  "updatedAt": "2026-10-22T21:43:42.000Z",
+  "createdAt": "2026-10-22T21:10:46.688Z",
+  "id": "PruebaConsultaPublica26",
+  "name": "Prueba local de consulta pública",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "a17f9b60-aff6-4242-af34-db19a0b4650e",
+      "name": "Prueba manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"model\":\"openai/gpt-oss-20b\",\"messages\":[{\"role\":\"user\",\"content\":\"Busca en fuentes primarias como ASQ cómo relacionar dos diagramas de flujo comparando salidas de un proceso con entradas del siguiente. Devuelve una explicación breve en español y 2 enlaces HTTPS completos de las páginas realmente consultadas. Solo se solicitan conceptos generales de gestión de procesos.\"}],\"tools\":[{\"type\":\"browser_search\"}],\"tool_choice\":\"required\",\"reasoning_effort\":\"low\",\"include_reasoning\":false,\"max_completion_tokens\":1400,\"stream\":false}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "945cb3c0-2c15-4415-804b-577486ec67bc",
+      "name": "Consulta pública de prueba",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        432
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gBLSYdrWNyIIHmf8",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Prueba manual": {
+      "main": [
+        [
+          {
+            "node": "Consulta pública de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "cf58a82c-fccf-4d69-b246-5050f35d69d6",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "updatedAt": "2026-11-04T16:47:44.000Z",
+  "createdAt": "2026-10-13T20:41:09.904Z",
+  "id": "BbGhQiecIOWn6FQx",
+  "name": "Reportes",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "67b27f391d9f0df954a3dcd3a489d4c7",
+      "name": "Recibir reporte con gráficas",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reporte-graficas",
+        "responseMode": "lastNode",
+        "options": []
+      },
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "fae391d3bf4b526e01030ad23f04d05f"
+    },
+    {
+      "id": "3d51ecef28a70ebb2c0bcc70f9247f3c",
+      "name": "Validar PDF y destinatarios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst headers = item.json.headers || {};\nconst crypto = require('crypto');\nif (crypto.createHash('sha256').update(String(headers['x-chat-token'] || '')).digest('hex') !== 'ce7018df92899309db9d48a0f9933e85cd8b96d0a54a332ccde0591d1cecf3c9') throw new Error('Solicitud no autorizada.');\nconst b = item.json.body || {};\nconst emails = String(b.destinatarios || '').split(',').map(x=>x.trim()).filter(Boolean);\nif (!emails.length || emails.length>10 || emails.some(x=>!/^\\S+@[^\\s@]+\\.[^\\s@]+$/.test(x) || /[\\r\\n]/.test(x))) throw new Error('Destinatarios no válidos.');\nif (!item.binary?.reporte_pdf) throw new Error('Falta el PDF.');\nconst buffer = await this.helpers.getBinaryDataBuffer(0, 'reporte_pdf');\nif (buffer.length>10*1024*1024 || buffer.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF no válido o mayor a 10 MB.');\nconst esc = v=>String(v||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst title=String(b.nombre_original||'Documento').replace(/[\\r\\n]/g,' ').slice(0,200);\nconst summary=String(b.resumen||'').slice(0,4000);\nconst html='<div style=\"font-family:Arial,sans-serif;max-width:700px;color:#1e293b\"><h2>Reporte del documento</h2><p><strong>'+esc(title)+'</strong></p><p>'+esc(b.timestamp)+'</p><p style=\"white-space:pre-line\">'+esc(summary)+'</p><p>El PDF adjunto contiene las tablas, la gráfica y las notas de lectura del documento.</p><hr><small>Sistema de Gestión</small></div>';\nreturn [{json:{destinatarios:emails.join(','),nombre_original:title,html,modo_prueba:b.modo_prueba==='true',bytes:buffer.length},binary:item.binary}];"
+      },
+      "position": [
+        240,
+        400
+      ]
+    },
+    {
+      "id": "43230dff9ccc233c6d9d45f720a55b86",
+      "name": "Prueba sin envío",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9a167d5805ef0727525718c2272ba196",
+              "leftValue": "={{ $json.modo_prueba }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": []
+      },
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "id": "5b26089c28baf0e7110555c62a0ff77d",
+      "name": "Confirmar prueba PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{ok:true,prueba:true,adjunto:'reporte.pdf',bytes:$json.bytes,enviado:false}}];"
+      },
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "<CORREO>",
+        "toEmail": "={{ $json.destinatarios }}",
+        "subject": "=Reporte: {{ $json.nombre_original }}",
+        "html": "={{ $json.html }}",
+        "options": {
+          "attachments": "reporte_pdf"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        520
+      ],
+      "id": "5a40b9a48b32d38dd0045dba013341f9",
+      "name": "Enviar PDF del reporte",
+      "webhookId": "c90b3a0e-d6c6-4fc4-8443-55b7111412d6",
+      "credentials": {
+        "smtp": {
+          "id": "rVnEWFk627BnodTn",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "id": "6199aba07c216a7b5242ffa6be6cf5a6",
+      "name": "Confirmar envío PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{ok:true,enviado:true,adjunto:'reporte.pdf'}}];"
+      },
+      "position": [
+        960,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Recibir reporte con gráficas": {
+      "main": [
+        [
+          {
+            "node": "Validar PDF y destinatarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar PDF y destinatarios": {
+      "main": [
+        [
+          {
+            "node": "Prueba sin envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prueba sin envío": {
+      "main": [
+        [
+          {
+            "node": "Confirmar prueba PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar PDF del reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar PDF del reporte": {
+      "main": [
+        [
+          {
+            "node": "Confirmar envío PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": [],
+  "versionId": "a76c2ccc-3bef-4d5c-a88e-8004926e4f66",
+  "activeVersionId": "a76c2ccc-3bef-4d5c-a88e-8004926e4f66",
+  "versionCounter": 73,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

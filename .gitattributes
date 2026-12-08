@@ -1,0 +1,6 @@
+# El sistema corre en Linux: conservar fines de línea LF en el repositorio y al descargarlo.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -1,0 +1,122 @@
+Green API · Bot de compras · 29 de octubre de 2026
+
+Administración: /sistema/modules/whatsapp.php (solo administrador).
+Histórico y gráficas: /sistema/modules/compras.php (administrador o gerente).
+
+CONFIGURAR
+1. Conservar la instancia vinculada en la consola de Green API.
+2. Dejar Webhook URL vacío. Activar incomingWebhook y, para publicaciones
+   propias desde el teléfono, outgoingMessageWebhook. Desactivar
+   outgoingAPIMessageWebhook; el receptor también ignora esos eventos.
+3. En Bot de compras guardar apiUrl, idInstance y apiTokenInstance.
+   El token queda en private_root/green-api.json, fuera de la carpeta web.
+   Nunca publicarlo, enviarlo por chat ni ponerlo en argumentos de consola.
+4. Comprobar conexión y pulsar Activar Green API. Se requiere que el receptor
+   automático esté funcionando en este equipo. La entrada de Evolution
+   queda deshabilitada dentro del sistema; no hace falta modificar n8n.
+
+ARRANQUE EN WINDOWS
+Ejecutar desde PowerShell:
+  & 'C:\xampp\htdocs\sistema\despliegue\instalar-green-api.ps1'
+Instala e inicia SistemaGestion-GreenAPI para el usuario actual. Se ejecuta
+al iniciar sesión y necesita mantener esa sesión abierta. Reintenta al fallar,
+sin ventana visible y sin límite de dos horas.
+
+Para un servidor Windows que deba funcionar sin sesión abierta, ejecutar
+el mismo script con -AlArrancar desde PowerShell como administrador.
+Se ejecutará como SYSTEM. Verificar que ese usuario pueda leer PHP, Python
+y config.json y escribir en private_root. Ajustar python/php y las rutas
+del sistema antes de instalar. Una tarea de usuario no es un servicio 24/7.
+
+EN OTRO SERVIDOR
+Los archivos PHP no dependen de rutas absolutas de esta PC. Requieren
+PHP 8.2 con curl, mbstring, PDO_MySQL (y PDO_SQLite para migrar),
+acceso de escritura a private_root,
+salida HTTPS a la apiUrl e Internet. La interfaz requiere además los
+servicios normales del sistema (Apache/PHP, MySQL y su configuración).
+En Linux ejecutar con un supervisor o servicio del sistema:
+  SISTEMA_PRIVATE_DIR=/ruta/privada php /ruta/sistema/tools/green_api_worker.php
+El usuario del servicio debe poder leer la configuración privada y conectarse
+a la misma base MySQL que la aplicación. No se necesita un webhook público,
+abrir puertos entrantes para Green API ni ejecutar n8n para este bot.
+
+FUNCIONAMIENTO
+Consulta la cola de Green API con espera de hasta 20 segundos. Solo procesa
+texto del grupo configurado y consultas de los números autorizados.
+Puede guardar precios desde mensajes entrantes y desde el teléfono vinculado.
+Los mensajes API, grupos ajenos, archivos y otros eventos se descartan.
+Las cotizaciones se guardan en MXN/kg; la localidad sigue siendo manual.
+Los mensajes se confirman en Green API después de guardar la cotización o
+la respuesta pendiente de enviar. La confirmación no elimina WhatsApp.
+Un fallo al confirmar permite repetir el evento sin duplicar el histórico.
+La identificación de mensajes conserva el espacio de nombres de la
+conexión anterior para deduplicar eventos que ambas conexiones recibieron.
+
+Las respuestas se guardan en ga_outbox dentro de la base activa de compras. Un ID
+devuelto por SendMessage confirma que Green API lo aceptó en su cola,
+no que ya llegó al teléfono. Ante un error sin certeza de aceptación,
+el envío queda por confirmar y no se reintenta a ciegas. Revisar WhatsApp
+antes de repetir la consulta. Fallos de conexión previos al envío y HTTP
+429 se reintentan con espera, hasta cinco intentos. Una respuesta pendiente
+caduca a los 15 minutos; una cotización recibida tarde sí se conserva.
+Las consultas anteriores a la activación o de más de 15 minutos no reciben
+respuesta. La captura no tiene el límite de ocho respuestas por minuto.
+
+La pestaña del navegador puede cerrarse: el receptor corre por separado.
+La computadora/servidor y su conexión sí deben permanecer encendidos.
+Green API conserva eventos pendientes durante 24 horas. Si el receptor
+está detenido más tiempo, no puede garantizarse un histórico completo.
+No se importa automáticamente el historial antiguo del grupo. Ediciones,
+eliminaciones, fotos, audio y documentos requieren revisión manual.
+
+RESPALDOS Y CAMBIO DE SERVIDOR
+Los respaldos existentes incluyen la base MySQL, los archivos del sistema,
+el SQLite anterior y green-api.json. Estos respaldos contienen credenciales: mantenerlos en
+el almacenamiento privado y seguir las protecciones del paquete de migración.
+El receptor espera durante los respaldos y usa una única instancia local.
+1. Pausar captura y detener SistemaGestion-GreenAPI en el equipo anterior.
+2. Crear un respaldo final y mover la aplicación y los datos privados.
+3. Actualizar rutas, instalar el receptor en el servidor nuevo y comprobar
+   la conexión desde el sistema. Activar allí Green API.
+La copia no se activa sola en otro equipo: el identificador de instalación
+obliga a activarla explícitamente. No tener dos equipos consumiendo la misma
+cola; repartirían los mensajes y producirían un histórico incompleto.
+La pantalla permite pausar y volver a la conexión anterior si se necesita.
+No restaurar una copia vieja de SQLite o MySQL para revertir solo el código.
+La migración de compras a MySQL se describe en COMPRAS-MYSQL.txt.
+
+DIAGNÓSTICO
+La pantalla muestra la señal del receptor, la comprobación de conexión y
+los envíos por confirmar. No expone el token ni errores crudos del proveedor.
+Si el receptor desaparece, revisar la tarea, sus permisos y las extensiones
+PHP. Si dice revisar conexión, confirmar la autorización del teléfono, el
+token, la URL y los límites de chats del plan de Green API.
+Solo puede haber un consumidor de ReceiveNotification: después de activar,
+dejar de consumir/borrar notificaciones manualmente desde la consola.
+
+Documentación del proveedor:
+https://green-api.com/en/docs/api/receiving/technology-http-api/ReceiveNotification/
+https://green-api.com/en/docs/api/receiving/technology-http-api/DeleteNotification/
+https://green-api.com/en/docs/api/sending/SendMessage/
+
+
+VARIOS GRUPOS (29/10/2026)
+En Bot de compras > Grupos autorizados, pulsa Actualizar grupos de WhatsApp.
+El número vinculado debe estar agregado al grupo. La lista se consulta con
+GetChats; no recibe ni confirma notificaciones y no habilita grupos nuevos.
+Marca Capturar precios y/o Responder consultas y pulsa Guardar grupo.
+Desmarcar ambas pausa el grupo y conserva el histórico. Al reactivar cada
+función, solo se procesan los mensajes publicados desde ese momento.
+El control general de pausa y el de respuestas también deben estar activos.
+Las consultas en un grupo usan exclusivamente su histórico. Los mensajes
+directos previamente autorizados conservan el grupo original como referencia.
+Compras y precios permite filtrar por grupo o todos los autorizados, incluidos
+los pausados con histórico. Cada gráfica y comparación mantiene su grupo de
+origen; el selector de producto lo indica cuando se consultan todos.
+La localidad continúa siendo manual por cotización; no se infiere del grupo.
+cp_grupos conserva permisos, fechas de habilitación y último evento. Las
+modificaciones se auditan. cp_mensajes.grupo mantiene la procedencia original.
+Las respuestas pendientes se cancelan si cambian los permisos de su grupo.
+La conexión anterior de Evolution/n8n solo admite el grupo original.
+El plan Developer admite 3 chats totales, incluidos privados y grupos:
+https://green-api.com/en/docs/about-tariffs/

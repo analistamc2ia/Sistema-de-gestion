@@ -1,0 +1,42 @@
+Datos de la plataforma unificados en MySQL/MariaDB
+================================================
+
+La base configurada en mysql_database (sistema_gestion en el servidor) contiene:
+- usuarios, conversaciones, mensajes y auditoría de cuentas: tablas originales.
+- compras, cotizaciones, grupos y cola Green API: cp_* y ga_*.
+- catálogo documental: doc_documentos.
+- versiones, archivos originales y texto referenciado: doc_versiones.
+- procesos de carga y revisión: doc_trabajos.
+- historial de acciones documentales: doc_auditoria.
+- historial y estado del agente anterior: wa_*.
+- lecturas de cuotas de IA: ia_cuotas.
+- control de migración y bloqueo transaccional: sg_storage.
+
+Los originales PDF/Word/Excel, textos y fuentes permanecen en sus carpetas.
+Las rutas, identificadores, versiones y aprobaciones se conservan en MySQL.
+Las credenciales y la configuración privada siguen fuera de la carpeta web.
+n8n, Chroma y los servicios externos conservan sus almacenes internos compatibles.
+
+Activación: platform_driver=mysql en el config.json privado. Sin retorno
+automático a SQLite si MySQL falla. compras_driver continúa en mysql.
+
+La herramienta CLI tools/migrate_platform_mysql.php --apply requiere que no
+haya documentos en proceso y que el receptor Green API esté detenido. El
+procedimiento de despliegue pausa las nuevas operaciones, espera las activas,
+conserva código/configuración/documentos y restaura un volcado MySQL en una
+base temporal para comprobarlo. Los clientes del catálogo, cuotas y agente
+mantienen un bloqueo compartido platform-storage.lock; la migración toma
+el exclusivo antes de copiar y cambiar el motor.
+
+La migración rechaza tablas destino existentes, copia dentro de una
+transacción, compara todos los campos de todos los registros y cambia la
+configuración mediante un renombrado atómico. Los SQLite previos se conservan
+como respaldo; no se consultan para los datos activos tras el cambio.
+
+Los respaldos programados incluyen todas las tablas MySQL y los archivos.
+tools/catalog_status.php obtiene el número de trabajos del motor activo.
+No restaurar solo el catálogo SQLite: una recuperación debe coordinar el
+volcado MySQL, el código, la configuración y los archivos del mismo respaldo.
+
+Los permisos de aplicación y de phpMyAdmin no se amplían con esta migración.
+compras_lectura conserva su acceso de consulta a las tablas de compras.

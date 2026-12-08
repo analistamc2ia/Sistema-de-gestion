@@ -1,0 +1,17 @@
+:root,:root[data-theme="light"]{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--surface2:#f7f9fa;--border:#e1e7ec;--accent:#167664;--accent-h:#105b4e;--action:#167664;--accent-soft:#e9f4f0;--accent-glow:#e9f4f0;--accent-dim:#105b4e;--text:#182b3a;--muted:#6b7a89;--text-muted:#6b7a89;--sidebar:#fff;--sidebar-hover:#f5f8fa;--sidebar-active:#e9f4f0;--nav-text:#5c6c7a;--nav-label:#8b97a3;--nav-border:#e9edf0;--card-shadow:0 2px 8px #182b3a03;--font:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;--success:#167664;--error:#bc3c46;--warning:#a0681d;--radius:12px;--nav-width:236px;--topbar-height:76px}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1722;--surface:#142230;--surface2:#192b3b;--border:#293c4c;--accent:#76d5bd;--accent-h:#166c5c;--action:#1b7665;--accent-soft:#1b3838;--accent-glow:#1b3838;--accent-dim:#165e52;--text:#e5edf4;--muted:#99adbd;--text-muted:#99adbd;--sidebar:#111f2d;--sidebar-hover:#192b3b;--sidebar-active:#1b3838;--nav-text:#a5b5c3;--nav-label:#738a9e;--nav-border:#263746;--card-shadow:none;--success:#76d5bd;--error:#f59a9f;--warning:#e8bd7b}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}a,button,input,select,textarea{transition:background-color .16s,border-color .16s,box-shadow .16s,color .16s}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{cursor:not-allowed}.theme-btn{width:36px;height:36px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:8px;cursor:pointer;display:inline-grid;place-items:center;flex-shrink:0}.theme-btn:hover{background:var(--surface2);color:var(--text)}.ui-icon{display:inline-block;vertical-align:middle;flex-shrink:0}.brand-mark{display:grid;grid-template-columns:repeat(2,8px);gap:3px;flex-shrink:0;transform:rotate(-5deg)}.brand-mark i{height:8px;width:8px;background:currentColor;border-radius:2px}.brand-mark i:nth-child(2){opacity:.55}.brand-mark i:nth-child(3){opacity:.75}.brand-mark i:last-child{border-radius:2px 2px 5px 2px}.sr-only{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Reveal the new palette from the theme button, in either direction. */
+:root.theme-switching *,:root.theme-switching *::before,:root.theme-switching *::after{transition:none!important}
+:root.theme-switching::view-transition-group(root){animation:none}
+:root.theme-switching::view-transition-image-pair(root){isolation:isolate}
+:root.theme-switching::view-transition-old(root),:root.theme-switching::view-transition-new(root){animation:none;mix-blend-mode:normal;opacity:1}
+:root.theme-switching::view-transition-old(root){z-index:1}
+:root.theme-switching::view-transition-new(root){z-index:2;animation:theme-circle-reveal 650ms cubic-bezier(.4,0,.2,1) both}
+@keyframes theme-circle-reveal{
+ from{clip-path:circle(0px at var(--theme-reveal-x) var(--theme-reveal-y))}
+ to{clip-path:circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y))}
+}
+@media(prefers-reduced-motion:reduce){:root.theme-switching::view-transition-new(root){animation:none}}

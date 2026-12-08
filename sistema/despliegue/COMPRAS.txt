@@ -1,0 +1,69 @@
+Bot de compras e histórico de precios — 28 de octubre de 2026
+
+Panel: /sistema/modules/compras.php
+Configuración del bot: /sistema/modules/whatsapp.php
+Acceso: administrador y gerente al histórico; configuración solo administrador.
+Grupo autorizado para esta instalación: Prueba respuesta rápida.
+
+La captura automática interpreta publicaciones de texto con producto e importe:
+Oregano 50; Chile ancho 90; Ajo 400. Los importes se consideran MXN, y cuando
+falta la unidad se consideran precios por kilogramo. También acepta "kilo",
+"el kilo" o el producto y precio en dos renglones del mismo mensaje.
+Un mensaje puede contener varios productos, separados por líneas o punto y coma.
+Las unidades de peso explícitas se convierten a kg; no se adivina el peso de
+costales, cajas o bultos. Se conserva qué convenciones se aplicaron.
+La localidad es manual: Guadalajara, CDMX o Monterrey. Mientras falta se guarda
+como "Sin especificar" y se muestra "Por asignar"; no bloquea el registro.
+Puede asignarse desde la tabla sin modificar el producto, precio ni estado.
+Las cotizaciones ambiguas quedan pendientes; fotos, audios y PDF no se leen.
+Los mensajes del grupo que no contienen cotizaciones no se archivan.
+
+Cada cotización conserva el mensaje original, autor, fecha y grupo. Los
+reintentos del mismo mensaje no duplican el histórico. No se importan
+automáticamente mensajes anteriores al momento de activación. Las ediciones
+y eliminaciones posteriores en WhatsApp requieren revisión manual en el panel.
+
+Consulta: Asistente, precio del orégano; /precio chile ancho; /historial orégano.
+Se puede precisar localidad: Asistente, precio del orégano en Guadalajara;
+/precio chile ancho en CDMX; /historial ajo en Monterrey.
+Si existen varias localidades o condiciones, se muestran hasta cinco opciones
+con su último precio y comparaciones separadas. Para acotar se añade la localidad
+o la condición completa a la consulta. No se combinan sus referencias históricas.
+Una condición que solo repite el nombre del producto se normaliza a vacía.
+La captura no envía respuestas. Las respuestas se producen solo a consultas
+explícitas del grupo y a números ya autorizados en chat directo.
+El agente documental de WhatsApp queda sustituido en su entrada principal.
+El asistente de documentos de la plataforma conserva su propia función.
+
+Comparaciones:
+- Series separadas por producto/variedad, mercado y condiciones.
+- Semana calendario anterior (lunes-domingo) y mes calendario anterior,
+  respecto a la fecha de la última cotización; zona America/Mexico_City.
+- Mediana de medianas diarias para reducir el peso de publicaciones repetidas.
+- Mínimo configurable de 3 cotizaciones, en al menos 2 días distintos.
+- Umbral inicial de reducción: 10 %. Ofertas de más de 48 h requieren confirmar
+  vigencia. Referencias semanal y mensual de signo opuesto se muestran como
+  mixtas, sin destacar una oportunidad. No se pronostican precios futuros.
+- Gráficas por día, semana, mes y año; los períodos sin datos quedan vacíos.
+
+Persistencia:
+Compras admite MySQL/MariaDB en la misma mysql_database del sistema.
+La configuración privada compras_driver=mysql selecciona ese almacenamiento.
+Las tablas cp_* y ga_* contienen histórico, grupos, auditoría y respuestas.
+Los respaldos existentes incluyen toda la base MySQL y verifican su restauración.
+SQLite se conserva como respaldo anterior; no recibe nuevas cotizaciones
+después de la migración. Consultar COMPRAS-MYSQL.txt para migrar y recuperar.
+Las correcciones conservan evidencia original y auditoría.
+
+La extracción y los cálculos se ejecutan localmente, sin llamadas de IA.
+La conexión se selecciona desde Bot de compras. Green API recibe y responde
+directamente mediante tools/green_api_worker.php, sin n8n para este bot.
+La entrada de Evolution se ignora cuando Green API está seleccionada.
+El receptor conserva la limitación al grupo y los números autorizados.
+Para configurar, arrancar o trasladar el receptor, consultar GREEN-API.txt.
+
+Respaldo anterior y manifiesto de archivos:
+C:\xampp\sistema-backups\compras-whatsapp-20261028
+La reversión requiere restaurar los archivos originales de ese manifiesto;
+conservar la base activa y no restaurar un SQLite antiguo sobre el histórico MySQL.
+Las pruebas y los datos simulados están separados de la base operativa.

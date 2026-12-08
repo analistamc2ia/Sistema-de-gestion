@@ -1,0 +1,79 @@
+SISTEMA DE GESTIÓN — RESPALDOS Y RECUPERACIÓN LOCAL
+
+PAQUETE UNIFICADO PARA TRASLADO
+Consultar MIGRACION.txt. sistema/_migracion/sistema-completo.zip contiene
+un respaldo nuevo verificado, sus imágenes de Docker y nomic-embed-text.
+La carpeta está bloqueada por HTTP y excluida del respaldo del código.
+Los respaldos históricos continúan fuera de htdocs; no se trasladaron los
+datos de los servicios en uso. Actualizar el paquete antes del traslado.
+
+Programación: todos los días a las 18:30, con la cuenta de Windows que instaló
+las tareas. Si el equipo está apagado o la cuenta no tiene sesión iniciada,
+StartWhenAvailable intenta la ejecución cuando vuelve a estar disponible.
+Se conservan siete respaldos verificados, no necesariamente siete días.
+La administración puede iniciar una copia en Respaldos y servicios.
+
+CARPETAS QUE DEBEN CONSERVARSE
+- C:\xampp\sistema-backups: ZIP diarios, comprobantes JSON y paquete TAR de
+  imágenes de Docker. El TAR se reutiliza mientras las imágenes no cambien.
+- La carpeta es privada y contiene credenciales y documentos. No colocar sus
+  archivos en htdocs, repositorios públicos ni enlaces de descarga.
+- Una copia en el mismo disco no protege ante avería del disco. Cuando definan
+  el servidor, copiar también a un destino independiente autorizado.
+
+CONTENIDO DE CADA ZIP
+aplicacion/: PHP, estilos, scripts y receta de Docker.
+documentos/: originales y textos de compatibilidad.
+privado/: configuración, catálogo SQLite, versiones inmutables y trabajos.
+n8n/: base SQLite coherente, clave de cifrado, flujos y credenciales cifradas.
+whatsapp/: autorizaciones, configuración privada e historial técnico.
+reportes/: reportes temporales existentes al tomar la copia.
+mysql.sql: base de gestión; incluye historial privado y referencias.
+evolution-postgres.dump: datos de la conexión de WhatsApp.
+groq-chat-config.php y reportes-config.php: configuración externa del sitio.
+manifest.json: huellas SHA-256 y resultados de restauración de prueba.
+
+COMPROBACIONES AUTOMÁTICAS
+El respaldo crea bases sg_restore_<id> separadas en MySQL y PostgreSQL, importa
+los volcados, verifica tablas y registros y elimina únicamente esas bases de
+prueba. También comprueba la integridad de las bases SQLite y cada archivo del
+ZIP real. El índice se detiene brevemente para una copia consistente; WhatsApp
+se pausa durante su copia. Los servicios se restablecen al finalizar esa etapa.
+
+RECUPERAR EN ESTA COMPUTADORA
+1. Detener las cargas y guardar una copia del estado actual fuera del destino.
+2. Elegir un respaldo verificado y el TAR indicado en su comprobante JSON.
+   Comprobar SHA-256 del ZIP, del TAR y de los archivos del manifest.
+3. Detener Apache y los contenedores antes de reemplazar sus datos. Mantener
+   MySQL disponible para importar mysql.sql en sistema_gestion. El volcado no
+   crea ni selecciona una base: indicar explícitamente el destino al importar.
+4. Extraer aplicacion a C:\xampp\htdocs\sistema, documentos a la ruta de
+   documents_root de config.json, privado a C:\xampp\sistema-private, n8n a
+   C:\n8n-data y whatsapp a C:\xampp\whatsapp-agente-data. Restituir también
+   reportes y los dos archivos PHP de configuración externos a htdocs.
+   Si se reemplaza una base SQLite detenida, apartar sus antiguos archivos
+   -wal y -shm junto al estado anterior para que no se apliquen a la copia.
+5. Cargar las imágenes con docker image load --input <paquete.tar>.
+   Revisar compose.local.json: sus rutas son de esta computadora y el volumen
+   de PostgreSQL es externo. Conservar ese volumen si se recupera aquí.
+6. Iniciar PostgreSQL y restaurar evolution-postgres.dump con pg_restore en la
+   base configurada. Restaurar C:\xampp\sistema-private\stack (incluye Chroma
+   y la sesión de WhatsApp). Conservar juntas base, clave de n8n y configuración.
+7. Ejecutar docker compose -f C:\xampp\htdocs\sistema\despliegue\compose.local.json up -d --wait.
+   Iniciar Apache, MySQL y Ollama. Conservar el modelo nomic-embed-text.
+8. Abrir el sitio, verificar inicio de sesión, biblioteca, historial, reportes,
+   fuentes y conexión de WhatsApp antes de habilitar las cargas de usuarios.
+
+MIGRAR A OTRO SERVIDOR
+No basta con copiar htdocs. Llevar el ZIP, su TAR de imágenes y el comprobante,
+adaptar rutas, permisos, usuarios de base de datos y URLs internas. Crear el
+volumen externo de PostgreSQL del servidor antes de Compose y restaurar el
+volcado. Instalar PHP con sus extensiones, MySQL, Python con dependencias de
+extracción, Docker y Ollama con nomic-embed-text, o adaptar los servicios al
+sistema operativo de destino. El script instalar-tareas.ps1 es para Windows
+y se ejecuta con la cuenta que utilizará esta instalación. No copia contraseñas
+al servidor ni publica puertos en internet por sí mismo.
+
+Las tareas locales se llaman SistemaGestion-RespaldoDiario y
+SistemaGestion-IniciarServicios. El arranque usa esta sesión de Windows;
+no convierte la computadora en un servidor disponible antes del inicio de sesión.

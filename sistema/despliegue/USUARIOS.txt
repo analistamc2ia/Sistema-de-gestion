@@ -1,0 +1,104 @@
+USUARIOS Y PERMISOS
+
+La administración de cuentas se abre en Administración > Usuarios.
+Las altas, ediciones de permisos, desactivaciones y restablecimientos de
+contraseña requieren una sesión Admin y un token CSRF de esa sesión.
+
+Admin: todos los módulos, incluidos usuarios, respaldos y WhatsApp.
+Gerente: Inicio, Documentos, Asistente IA, Reportes e Indicadores.
+Usuario normal: Inicio y Asistente IA. La biblioteca compartida y sus fuentes
+pueden consultarse desde IA. No puede entrar a la carga o gestión de documentos,
+Reportes, Indicadores, WhatsApp ni Administración mediante enlaces directos.
+Las fotografías adjuntas al chat forman parte del Asistente IA.
+
+Las cuentas originales admin y gerente conservan su acceso. El nombre de
+usuario operador se conserva y utiliza el permiso Usuario normal.
+
+Los nombres de usuario son únicos, se guardan en minúsculas y no se renombran
+ni se reutilizan al desactivar una cuenta. Así se conserva la identidad del
+historial privado, que continúa usando su identificador estable por cuenta.
+La desactivación conserva todos los mensajes del usuario.
+
+Las contraseñas nuevas y restablecidas requieren al menos 12 caracteres y
+como máximo 72 bytes; se guardan con password_hash de PHP y se verifican con
+password_verify. No se devuelven contraseñas ni hashes en la API de usuarios.
+La migración conservó las credenciales existentes sin mostrarlas.
+
+Cambiar el permiso, estado o contraseña incrementa la versión de autenticación
+de esa cuenta. Sus sesiones anteriores se rechazan en la siguiente petición.
+No es posible desactivar ni quitar el rol Admin de la propia cuenta, y siempre
+debe existir al menos un administrador activo. El cambio de la propia
+contraseña cierra también la sesión del administrador que lo solicita.
+
+Los accesos se verifican contra la base de datos en cada petición. Las cookies
+de sesión son HttpOnly y SameSite=Lax; Secure se activa al servir mediante HTTPS.
+La sesión caduca después de ocho horas sin actividad. El inicio de sesión,
+el cierre y los formularios de administración verifican CSRF. Se limitan los
+intentos fallidos por origen y cuenta, con bloqueos temporales de 15 minutos.
+
+BASE DE DATOS Y RESPALDOS
+usuarios: identidad, nombre, permiso, estado y hash de contraseña.
+usuarios_auditoria: cambios administrativos, sin contraseñas.
+auth_intentos: contadores temporales de intentos fallidos, con claves hash.
+Estas tablas forman parte de sistema_gestion y del volcado MySQL de los
+respaldos privados existentes. Al recuperar una instalación deben restaurarse
+junto con conversaciones y mensajes, además del archivo de configuración
+privado utilizado para la conexión a la base de datos.
+
+ELIMINACIÓN Y PAPELERA
+
+Solo una cuenta Admin puede eliminar o restaurar usuarios. Eliminar solicita
+confirmación con la cuenta seleccionada, registra fecha y administrador,
+inactiva el acceso e incrementa auth_version. La cuenta desaparece del listado
+normal y aparece en Papelera. La cuenta y su historial privado se conservan
+durante 30 días; los documentos compartidos y la trazabilidad se conservan.
+
+No se permite eliminar la propia cuenta ni dejar el sistema sin un
+administrador activo. Las comprobaciones se realizan en el servidor con
+bloqueos transaccionales. Tampoco se pueden editar ni restablecer contraseñas
+de cuentas en papelera. Los accesos por URL y las sesiones antiguas se
+rechazan contra el estado actual de la base de datos.
+
+Restaurar conserva identidad, contraseña, permiso e historial, pero devuelve
+la cuenta INACTIVA. Un administrador debe habilitarla desde Editar acceso si
+desea permitir otro inicio de sesión. Las sesiones previas no se recuperan.
+
+La tabla usuarios incorpora eliminado_en y eliminado_por mediante una
+migración aditiva. usuarios_auditoria registra eliminar y restaurar. Los
+respaldos MySQL existentes incluyen estas columnas y registros. La limpieza local elimina definitivamente del sistema activo las cuentas
+y su historial privado al vencer el plazo de 30 días.
+
+RETENCIÓN DE 30 DÍAS
+
+El plazo se cuenta desde eliminado_en, en UTC, durante 30 periodos de 24 horas.
+La fecha límite se muestra en horario de Ciudad de México. A partir del
+vencimiento no se permite restaurar, aunque la limpieza esté pendiente.
+Restaurar antes del vencimiento cancela la eliminación y devuelve la cuenta
+inactiva. Una eliminación posterior inicia un nuevo plazo de 30 días.
+
+La tarea de Windows SistemaGestion-LimpiarUsuarios ejecuta tools/cleanup_users.py
+cada hora con la sesión de Windows disponible. El arranque del sistema también
+la inicia después de preparar los servicios. Si el equipo está apagado, la
+limpieza pendiente se realiza cuando vuelve a estar disponible. Se registra
+el resultado, sin datos personales, en la carpeta privada ops/users-trash-status.json.
+
+La limpieza elimina la cuenta, sus conversaciones privadas con propietario
+cuenta:hash_del_usuario y sus mensajes, en una transacción por cuenta. Conserva
+los documentos, versiones, reportes compartidos, conversaciones de otros
+usuarios y auditoría. Los historiales antiguos sin propietario identificado
+no se atribuyen automáticamente a una cuenta.
+
+usuarios_nombres_reservados conserva únicamente la huella del nombre y el ID
+de identidad para impedir reutilizar un usuario que tenga trazabilidad previa.
+La contraseña y el nombre personal se retiran con la fila de usuarios.
+La tabla forma parte de los respaldos MySQL existentes. Los respaldos tienen
+su propia retención: esta limpieza no modifica ni vacía copias históricas.
+
+La limpieza no tiene endpoint web. Su entrada PHP solo permite ejecución CLI
+y --preview consulta los candidatos sin alterar datos. Cada cuenta se vuelve
+a comprobar bajo bloqueo antes de eliminarla. Las cuentas activas, restauradas
+o que todavía no cumplen el plazo quedan fuera de la operación. El proceso
+se aplaza durante un respaldo y usa un bloqueo MySQL para evitar duplicados.
+
+Para reinstalar la tarea en Windows: despliegue/instalar-limpieza-usuarios.ps1.
+instalar-tareas.ps1 la incluye junto con el respaldo y el arranque existentes.

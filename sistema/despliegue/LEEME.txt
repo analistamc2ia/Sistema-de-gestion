@@ -1,0 +1,66 @@
+SISTEMA DE GESTIÓN — CARPETA UNIFICADA
+Actualización: 23/10/2026
+
+La carpeta de código es C:\xampp\htdocs\sistema.
+El asistente y los lectores PHP están ahora en sistema/documentos.
+El extractor Python está en sistema/tools; Apache impide descargar ese directorio.
+La dirección de entrada local sigue siendo http://localhost/sistema/.
+
+ESTRUCTURA
+  sistema/
+    api/           Reportes, WhatsApp y motor de tablas/gráficas
+    assets/        Iconos y componentes comunes
+    documentos/    Chat, carga, lectores y registro de documentos
+    includes/      Componentes compartidos
+    modules/       Pestañas del sistema
+    tools/         Extractor Python de documentos
+    despliegue/    Esta guía
+
+PARA LLEVARLO AL SERVIDOR
+Opción preparada: sistema/_migracion/sistema-completo.zip reúne el código,
+las bases exportadas, documentos, datos de los servicios, imágenes de Docker
+y el modelo nomic-embed-text. Ver MIGRACION.txt para actualizarlo y trasladarlo.
+La carpeta _migracion es PRIVADA y está bloqueada en Apache. No publicarla
+en otro servidor hasta configurar y comprobar el mismo bloqueo, o conservar
+el paquete fuera de su directorio público. Los datos vivos de esta computadora
+mantienen sus ubicaciones; el paquete es una copia para el traslado.
+
+La lista siguiente describe los componentes que incluye la migración:
+1. Copiar la carpeta sistema completa. Mantener la ruta web /sistema/ en la
+   primera instalación. Si el equipo integra otra ruta, ajustar las URLs.
+2. Exportar e importar la base MySQL sistema_gestion, conservando usuarios,
+   conversaciones, mensajes y demás tablas. Copiar PHP no exporta MySQL.
+3. Migrar n8n con sus credenciales y clave de cifrado original mediante un
+   respaldo privado de su volumen. Importar solo los flujos no incluye las
+   credenciales. La exportación de respaldo está fuera de la carpeta pública.
+4. Migrar el almacén n8n-documentos (archivos de texto y uploads), ChromaDB,
+   el modelo local nomic-embed-text y la configuración de Ollama. El volumen
+   /documentos DENTRO de n8n conserva su nombre; no es la carpeta PHP.
+5. Migrar Evolution API, su base PostgreSQL y la sesión de WhatsApp mediante
+   el procedimiento que acuerde el encargado del servidor.
+6. Migrar POR UN CANAL PRIVADO, fuera de la carpeta que sirve Apache:
+   C:\xampp\groq-chat-config.php
+   C:\xampp\reportes-config.php
+   C:\xampp\whatsapp-agente-data (configuración, ajustes y estado)
+   C:\xampp\reportes-data (reportes que se deseen conservar)
+   C:\xampp\chat-analitico-data (caché pública, opcional)
+   Estos archivos contienen claves o información interna: conservarlos
+   fuera del directorio público del servidor. El paquete que los transporta
+   sólo puede permanecer en una carpeta privada con el acceso web bloqueado.
+7. Ajustar las rutas del equipo actual para el servidor: carpeta de documentos,
+   ejecutable Python, Ghostscript, almacenamiento, MySQL y direcciones de los
+   servicios. No se ha supuesto todavía un sistema operativo para el servidor.
+8. Verificar PHP (mysqli, curl, ZIP, DOM/XML y mbstring), Python con las
+   bibliotecas del extractor/motor, Ghostscript y las conexiones de Docker.
+9. Probar inicio de sesión, carga sin correo, resumen, comparación, fotografías,
+   tablas/gráficas, descargas PDF y los comandos de WhatsApp autorizados.
+
+COMPATIBILIDAD LOCAL
+Una regla en C:\xampp\htdocs\.htaccess redirige las direcciones antiguas
+/documentos/ hacia /sistema/documentos/ usando HTTP 307 para conservar POST.
+Es una compatibilidad de esta instalación; el código nuevo usa la ruta nueva.
+No requiere mantener una segunda carpeta documentos junto a sistema.
+
+Esta reorganización reúne el código. La puesta en marcha en el servidor
+también requiere los datos, credenciales y volúmenes anteriores; se ajustará
+al conocer el sistema operativo y la configuración del servidor.

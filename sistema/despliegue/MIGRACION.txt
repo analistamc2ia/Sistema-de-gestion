@@ -1,0 +1,146 @@
+SISTEMA DE GESTIÓN — PAQUETE COMPLETO PARA TRASLADO
+Actualización: 23/10/2026
+
+QUÉ SE PREPARÓ
+Dentro de C:\xampp\htdocs\sistema\_migracion se genera sistema-completo.zip.
+Es una copia portátil de esta instalación. Agrupa el código, las bases
+exportadas y los datos que antes era necesario buscar en distintas carpetas.
+La instalación actual conserva sus ubicaciones y sigue funcionando.
+No se trasladaron las bases de datos en uso ni se modificaron los documentos.
+
+La copia refleja la fecha indicada en sistema-completo.json. Los cambios
+posteriores de usuarios, documentos, conversaciones o flujos requieren volver
+a generar el paquete antes de la migración definitiva. El paquete contiene
+también las cuentas en papelera y su historial que aún exista al tomarlo;
+conservarlo es una retención adicional independiente de la limpieza a 30 días.
+
+CÓMO ACTUALIZAR EL PAQUETE EN ESTA COMPUTADORA
+1. Mantener disponibles MySQL, Apache, Docker y Ollama.
+2. Esperar a que terminen los documentos en procesamiento.
+3. Abrir PowerShell y ejecutar:
+   & 'C:\xampp\htdocs\sistema\despliegue\preparar-migracion.ps1'
+4. Esperar a que indique "Paquete listo". Puede tardar varios minutos.
+   Se crea un respaldo nuevo, se restauran sus bases en destinos temporales
+   de prueba y se verifican los archivos. Chroma se detiene brevemente y
+   WhatsApp se pausa durante su copia; se restablecen automáticamente.
+5. Copiar sistema-completo.zip y su comprobante sistema-completo.json por
+   un canal privado. También se puede copiar toda la carpeta sistema.
+   La copia del ZIP debe hacerse al terminar la herramienta.
+
+Si la actualización falla, el ZIP anterior permanece disponible. La herramienta
+exige un respaldo NUEVO y no publica un paquete usando una copia antigua.
+No modifica las tareas programadas de inicio, respaldos o limpieza de usuarios.
+
+CONTENIDO DE sistema-completo.zip
+- respaldo.zip: código PHP, CSS y JavaScript; documentos originales/textos;
+  versiones inmutables; catálogo; MySQL; n8n con su clave de cifrado y sus
+  credenciales cifradas; Chroma; WhatsApp; PostgreSQL; reportes; caché web;
+  configuraciones privadas y guías.
+- docker/imagenes-<identificador>.tar y su JSON: las cuatro imágenes actuales
+  de los servicios. No se actualizan versiones durante esta exportación.
+- ollama/models/: manifiesto y todos los blobs SHA-256 de nomic-embed-text.
+- origen-rutas.json: ubicaciones del equipo origen, sin contraseñas ni tokens.
+- manifest.json: tamaños, huellas SHA-256 y resultados de las comprobaciones.
+- verificar-paquete.py: verificador independiente, sin instalar bibliotecas.
+- LEEME.txt: esta guía.
+
+Los respaldos históricos anteriores no se duplican dentro de este paquete.
+Se conservan en C:\xampp\sistema-backups con su política existente.
+Tampoco se incluyen instaladores de Windows, XAMPP, Docker, Python, Ghostscript
+u Ollama. El servidor necesita esos programas o servicios equivalentes.
+Las imágenes Docker y el modelo de embeddings sí quedan incluidos.
+
+COMPROBAR EL ZIP DESPUÉS DE COPIARLO
+Usar Python 3 en el servidor o en otra computadora:
+  python verificar-paquete.py RUTA\sistema-completo.zip
+El script está también en sistema/despliegue/verificar-paquete.py.
+Debe terminar con "ok": true. No extrae archivos, no importa bases ni envía
+mensajes. Comparar además el SHA-256 del ZIP con sistema-completo.json.
+El comprobante verifica integridad; no sustituye un canal privado y confiable.
+
+PASOS DE INSTALACIÓN EN EL SERVIDOR
+El servidor aún no se ha identificado: no se ha supuesto Windows, Linux,
+Apache, Nginx, disponibilidad de Docker ni credenciales de sus bases.
+El paquete está preparado; la instalación necesita adaptar esos datos.
+
+1. Extraer el paquete en una carpeta PRIVADA de trabajo. Extraer respaldo.zip
+   en otra carpeta privada. No extraer las configuraciones ni los volcados en
+   una dirección pública sin protección.
+2. Instalar PHP y extensiones mysqli, curl, ZIP, DOM/XML, mbstring, PDO MySQL y PDO SQLite;
+   MySQL/MariaDB compatible; Python con requirements-python.txt; Ghostscript;
+   Docker/Compose y Ollama. Conservar versiones compatibles con el origen.
+3. Publicar únicamente el contenido de aplicacion/ como el sitio /sistema/.
+   Crear el almacenamiento privado fuera del directorio público en el servidor,
+   o configurar explícitamente el servidor para denegar sus rutas.
+4. Crear una base MySQL propia e importar mysql.sql indicando su nombre.
+   El volcado no selecciona una base ni crea la base de producción. No copiar
+   archivos .ibd/.frm en uso ni reemplazar el directorio de un motor existente.
+5. Ubicar documentos/, privado/, n8n/, whatsapp/, reportes/ y chat-analitico/
+   en las carpetas de datos del servidor. Restaurar groq-chat-config.php y
+   reportes-config.php en una ubicación privada.
+6. Adaptar config.json, los dos archivos de configuración PHP, whatsapp/private.json
+   y los puntos de carga de configuración del código a las rutas de destino.
+   Usar origen-rutas.json para identificar las rutas anteriores. Actualizar
+   también las rutas persistidas del catálogo SQLite (versiones/trabajos) y
+   los enlaces internos al sitio. Conservar juntos base y clave de n8n.
+   Si se mantienen Windows y las mismas rutas, estos cambios se reducen.
+7. Cargar docker/imagenes-*.tar mediante docker image load --input.
+   Revisar aplicacion/despliegue/compose.local.json, adaptar los bind mounts
+   y archivos .env, crear la red evolution-net y un volumen de PostgreSQL
+   propio del servidor. Sustituir en Compose el identificador externo del
+   volumen anterior: ese identificador sólo existe en la computadora origen.
+8. Iniciar PostgreSQL y restaurar evolution-postgres.dump en la base definida
+   en su .env con pg_restore --no-owner --no-privileges --exit-on-error.
+   Restaurar Chroma y evolution-instances desde privado/stack. Iniciar n8n,
+   Chroma y Evolution con Compose. Revisar URL de webhook, dirección del sitio,
+   direcciones internas y permisos de los archivos en el sistema de destino.
+9. Copiar ollama/models/ a la carpeta de modelos de la cuenta que ejecutará
+   Ollama, o configurar OLLAMA_MODELS. Comprobar nomic-embed-text en ollama list.
+10. Verificar inicio de sesión y los tres roles; biblioteca e historial privado;
+    carga sin correo; chat, fuentes, fotografías y comparación; reportes;
+    estado de n8n y WhatsApp; respaldo y limpieza de cuentas a los 30 días.
+    Las pruebas de mensajes/correos reales se coordinan antes de habilitarlas.
+11. Registrar las tareas con instalar-tareas.ps1 si el servidor usa Windows.
+    En Linux configurar servicios y programación equivalentes. Comprobar el
+    acceso desde otro equipo antes del cambio definitivo de los usuarios.
+
+PROTECCIÓN DE _migracion
+El ZIP contiene información interna, contraseñas/secretos de configuración,
+historial privado y sesión de WhatsApp. En este equipo está protegido con:
+- regla de bloqueo en sistema/.htaccess;
+- Require all denied en sistema/_migracion/.htaccess;
+- permisos NTFS para la cuenta actual, SYSTEM y Administradores;
+- exclusión en .gitignore;
+- comprobación HTTP obligatoria ANTES de exportar datos privados.
+
+Apache debe permitir estas reglas. Nginx e IIS no interpretan .htaccess;
+si se copia toda la carpeta a otro servidor, bloquear _migracion antes de
+publicarla, o mantener el paquete fuera de su directorio público.
+Ejemplo de Nginx, dentro del bloque server:
+  location ~* ^/sistema/_migracion(?:/|$) { return 403; }
+En Apache puede reforzarse en su configuración:
+  <Directory "RUTA_ABSOLUTA/sistema/_migracion">
+      Require all denied
+  </Directory>
+Comprobar que GET /sistema/_migracion/comprobar-acceso.txt devuelve 403.
+No subir el paquete a repositorios públicos ni compartirlo como descarga web.
+
+La carpeta _migracion se excluye del respaldo del código para impedir copias
+recursivas. La exportación no agrega analítica de uso ni cambia los permisos.
+
+RUTAS Y DIRECCIONES CONFIGURABLES (02/11/2026)
+Indicadores y el asistente leen de config.json las direcciones de n8n_url,
+chroma_url y ollama_url; ya no usan localhost ni puertos fijos en el código.
+Claves OPCIONALES de config.json; si faltan se usan los valores anteriores:
+- app_url: dirección interna del sitio para que PHP llame a sus propios
+  extractores. Valor por omisión: http://localhost/sistema
+- whatsapp_config: ruta de private.json del bot. Por omisión:
+  <carpeta superior a htdocs>/whatsapp-agente-data/private.json
+- ghostscript: ejecutable gswin64c.exe. Por omisión se usa la versión más
+  reciente instalada en C:/Program Files/gs/.
+reportes-config.php se busca en la carpeta superior a htdocs, igual que
+groq-chat-config.php. La URL de WhatsApp en Indicadores se toma de
+evolution_url en private.json.
+Siguen con rutas propias de este equipo los scripts de tools/ (arranque,
+respaldo y migración) y despliegue/compose.local.json.
+Respaldo de los archivos anteriores: C:\xampp\sistema-backups\kpis-rutas-20261102

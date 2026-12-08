@@ -1,0 +1,56 @@
+CREATE TABLE IF NOT EXISTS cp_storage (
+ id INT PRIMARY KEY, version INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_config (
+ id INT PRIMARY KEY, datos MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_mensajes (
+ id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ grupo VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ autor TEXT NOT NULL, nombre TEXT NOT NULL, texto MEDIUMTEXT NOT NULL,
+ publicado BIGINT NOT NULL, recibido BIGINT NOT NULL, tipo VARCHAR(32) NOT NULL DEFAULT 'texto',
+ INDEX cp_mensajes_fecha(grupo,publicado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_ofertas (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT,
+ mensaje VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ posicion INT NOT NULL, original MEDIUMTEXT NOT NULL, producto TEXT NOT NULL, clave TEXT NOT NULL,
+ precio DOUBLE NULL, unidad TEXT NOT NULL, mercado TEXT NOT NULL, condiciones MEDIUMTEXT NOT NULL,
+ serie VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ estado VARCHAR(32) NOT NULL, motivo MEDIUMTEXT NOT NULL, suposiciones TEXT NOT NULL DEFAULT (''),
+ UNIQUE KEY cp_ofertas_mensaje(mensaje,posicion), INDEX cp_ofertas_serie(serie,estado,mensaje),
+ CONSTRAINT cp_ofertas_mensaje_fk FOREIGN KEY(mensaje) REFERENCES cp_mensajes(id),
+ CONSTRAINT cp_ofertas_estado_ck CHECK(estado IN ('valido','pendiente','descartado'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_auditoria (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, oferta BIGINT NULL, actor TEXT NOT NULL, accion VARCHAR(64) NOT NULL,
+ anterior MEDIUMTEXT NOT NULL, nuevo MEDIUMTEXT NOT NULL, creado BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_consultas (
+ id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, creado BIGINT NOT NULL, estado VARCHAR(32) NOT NULL,
+ INDEX cp_consultas_fecha(creado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_control (
+ id INT PRIMARY KEY, ultimo_evento BIGINT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS cp_grupos (
+ id VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, nombre TEXT NOT NULL,
+ captura INT NOT NULL DEFAULT 0, respuestas INT NOT NULL DEFAULT 0, autorizado BIGINT NOT NULL DEFAULT 0,
+ captura_desde BIGINT NOT NULL DEFAULT 0, respuestas_desde BIGINT NOT NULL DEFAULT 0,
+ revision BIGINT NOT NULL DEFAULT 1, ultimo_evento BIGINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS ga_runtime (
+ clave VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY, valor MEDIUMTEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS ga_outbox (
+ id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ chat VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, texto MEDIUMTEXT NOT NULL,
+ instancia VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, creado BIGINT NOT NULL,
+ estado VARCHAR(32) NOT NULL, intentos INT NOT NULL DEFAULT 0, intentar_despues BIGINT NOT NULL DEFAULT 0,
+ error VARCHAR(64) NOT NULL DEFAULT '', id_message VARCHAR(200) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '',
+ source_group VARCHAR(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '', group_version BIGINT NOT NULL DEFAULT 0,
+ grafica MEDIUMTEXT NULL,
+ INDEX ga_outbox_estado(estado,intentar_despues),
+ CONSTRAINT ga_outbox_consulta_fk FOREIGN KEY(id) REFERENCES cp_consultas(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+INSERT INTO cp_storage(id,version) VALUES(1,1) ON DUPLICATE KEY UPDATE id=id;

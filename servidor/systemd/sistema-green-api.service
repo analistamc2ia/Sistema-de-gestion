@@ -1,0 +1,16 @@
+[Unit]
+Description=Receptor WhatsApp Green API del Sistema de Gestion
+After=network-online.target sistema-db.service
+Wants=network-online.target
+[Service]
+User=www-data
+Group=www-data
+Environment=SISTEMA_PRIVATE_DIR=/srv/sistema/sistema-private
+WorkingDirectory=/srv/sistema/web/sistema
+ExecStart=/usr/bin/php /srv/sistema/web/sistema/tools/green_api_worker.php
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=40
+UMask=0027
+[Install]
+WantedBy=multi-user.target

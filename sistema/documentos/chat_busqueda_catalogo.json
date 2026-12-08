@@ -1,0 +1,387 @@
+{
+  "version": 2,
+  "objects": {
+    "tarimas": {
+      "label": "Tarimas y pallets industriales",
+      "query": "tarimas pallets industriales",
+      "aliases": [
+        "tarima",
+        "tarimas",
+        "pallet",
+        "pallets",
+        "palet",
+        "palets"
+      ]
+    },
+    "racks": {
+      "label": "Racks y estanterías industriales",
+      "query": "racks estanterias industriales",
+      "aliases": [
+        "rack",
+        "racks",
+        "estanteria",
+        "estanterias",
+        "anaquel",
+        "anaqueles"
+      ]
+    },
+    "basculas": {
+      "label": "Básculas industriales",
+      "query": "basculas pesaje industrial",
+      "aliases": [
+        "bascula",
+        "basculas",
+        "balanza",
+        "balanzas"
+      ]
+    },
+    "molinos": {
+      "label": "Molinos industriales",
+      "query": "molinos industriales para alimentos especias",
+      "aliases": [
+        "molino",
+        "molinos"
+      ]
+    },
+    "tamices": {
+      "label": "Tamices industriales",
+      "query": "tamices cribas industriales alimentos",
+      "aliases": [
+        "tamiz",
+        "tamices",
+        "criba",
+        "cribas"
+      ]
+    },
+    "mezcladoras": {
+      "label": "Mezcladoras industriales",
+      "query": "mezcladoras industriales alimentos",
+      "aliases": [
+        "mezcladora",
+        "mezcladoras"
+      ]
+    },
+    "montacargas": {
+      "label": "Montacargas",
+      "query": "montacargas industriales",
+      "aliases": [
+        "montacargas"
+      ]
+    },
+    "patines": {
+      "label": "Patines hidráulicos",
+      "query": "patines hidraulicos industriales",
+      "aliases": [
+        "patin hidraulico",
+        "patines hidraulicos"
+      ]
+    },
+    "envases": {
+      "label": "Envases alimentarios",
+      "query": "envases grado alimenticio",
+      "aliases": [
+        "envases",
+        "envase",
+        "recipientes"
+      ]
+    },
+    "bolsas": {
+      "label": "Bolsas y sacos",
+      "query": "bolsas sacos para alimentos industriales",
+      "aliases": [
+        "bolsa",
+        "bolsas",
+        "saco",
+        "sacos",
+        "costales"
+      ]
+    },
+    "acero": {
+      "label": "Mobiliario de acero inoxidable",
+      "query": "mesas mobiliario acero inoxidable industria alimentaria",
+      "aliases": [
+        "mesa de acero",
+        "mesas de acero",
+        "mobiliario inoxidable"
+      ]
+    },
+    "epp": {
+      "label": "Equipo de protección personal",
+      "query": "equipo de proteccion personal industrial",
+      "aliases": [
+        "equipo de proteccion",
+        "epp",
+        "guantes",
+        "lentes de seguridad"
+      ]
+    },
+    "uniformes": {
+      "label": "Uniformes industriales",
+      "query": "uniformes industria alimentaria",
+      "aliases": [
+        "uniforme",
+        "uniformes",
+        "cofias",
+        "mandiles"
+      ]
+    },
+    "limpieza": {
+      "label": "Limpieza industrial",
+      "query": "productos limpieza industrial alimentaria",
+      "aliases": [
+        "detergente",
+        "detergentes",
+        "sanitizante",
+        "sanitizantes",
+        "limpieza industrial"
+      ]
+    },
+    "laboratorio": {
+      "label": "Laboratorio y análisis de alimentos",
+      "query": "laboratorio analisis alimentos especias",
+      "aliases": [
+        "laboratorio",
+        "laboratorios",
+        "analisis de alimentos"
+      ]
+    },
+    "calibracion": {
+      "label": "Calibración de instrumentos",
+      "query": "servicio calibracion instrumentos basculas",
+      "aliases": [
+        "calibracion",
+        "calibrar"
+      ]
+    },
+    "compresores": {
+      "label": "Compresores de aire",
+      "query": "compresores aire industriales",
+      "aliases": [
+        "compresor",
+        "compresores"
+      ]
+    },
+    "bandas": {
+      "label": "Bandas transportadoras",
+      "query": "bandas transportadoras alimentos",
+      "aliases": [
+        "banda transportadora",
+        "bandas transportadoras"
+      ]
+    },
+    "software": {
+      "label": "Software de gestión",
+      "query": "software gestion empresarial inventarios produccion",
+      "aliases": [
+        "software",
+        "erp",
+        "sistema de inventarios"
+      ]
+    },
+    "capacitacion": {
+      "label": "Capacitación empresarial",
+      "query": "capacitacion industrial calidad inocuidad",
+      "aliases": [
+        "capacitacion",
+        "cursos",
+        "curso"
+      ]
+    },
+    "filamentos": {
+      "label": "Filamentos",
+      "query": "filamentos",
+      "aliases": [
+        "filamento",
+        "filamentos"
+      ]
+    },
+    "filamentos_impresion": {
+      "label": "Filamentos para impresión tridimensional",
+      "query": "filamentos para impresion tridimensional",
+      "aliases": [
+        "filamento 3d",
+        "filamentos 3d",
+        "filamento para impresion",
+        "filamentos para impresion",
+        "filamentos para impresoras",
+        "filamento para impresora"
+      ]
+    }
+  },
+  "cities": {
+    "mexico": {
+      "query": "México",
+      "aliases": [
+        "mexico"
+      ]
+    },
+    "guadalajara": {
+      "query": "Guadalajara Jalisco Mexico",
+      "aliases": [
+        "guadalajara",
+        "gdl"
+      ]
+    },
+    "zapopan": {
+      "query": "Zapopan Jalisco Mexico",
+      "aliases": [
+        "zapopan"
+      ]
+    },
+    "tlaquepaque": {
+      "query": "Tlaquepaque Jalisco Mexico",
+      "aliases": [
+        "tlaquepaque"
+      ]
+    },
+    "tonala": {
+      "query": "Tonala Jalisco Mexico",
+      "aliases": [
+        "tonala"
+      ]
+    },
+    "tlajomulco": {
+      "query": "Tlajomulco Jalisco Mexico",
+      "aliases": [
+        "tlajomulco"
+      ]
+    },
+    "el_salto": {
+      "query": "El Salto Jalisco Mexico",
+      "aliases": [
+        "el salto"
+      ]
+    },
+    "jalisco": {
+      "query": "Jalisco Mexico",
+      "aliases": [
+        "jalisco"
+      ]
+    },
+    "monterrey": {
+      "query": "Monterrey Nuevo Leon Mexico",
+      "aliases": [
+        "monterrey"
+      ]
+    },
+    "cdmx": {
+      "query": "Ciudad de Mexico",
+      "aliases": [
+        "ciudad de mexico",
+        "cdmx"
+      ]
+    },
+    "queretaro": {
+      "query": "Queretaro Mexico",
+      "aliases": [
+        "queretaro"
+      ]
+    },
+    "puebla": {
+      "query": "Puebla Mexico",
+      "aliases": [
+        "puebla"
+      ]
+    },
+    "leon": {
+      "query": "Leon Guanajuato Mexico",
+      "aliases": [
+        "leon"
+      ]
+    },
+    "toluca": {
+      "query": "Toluca Mexico",
+      "aliases": [
+        "toluca"
+      ]
+    },
+    "aguascalientes": {
+      "query": "Aguascalientes Mexico",
+      "aliases": [
+        "aguascalientes"
+      ]
+    },
+    "tijuana": {
+      "query": "Tijuana Mexico",
+      "aliases": [
+        "tijuana"
+      ]
+    },
+    "merida": {
+      "query": "Merida Yucatan Mexico",
+      "aliases": [
+        "merida"
+      ]
+    },
+    "san_luis": {
+      "query": "San Luis Potosi Mexico",
+      "aliases": [
+        "san luis potosi"
+      ]
+    }
+  },
+  "materials": {
+    "general": {
+      "query": "",
+      "aliases": []
+    },
+    "plastico": {
+      "query": "plastico",
+      "aliases": [
+        "plastico",
+        "plasticas",
+        "plasticos",
+        "plastica",
+        "polietileno",
+        "polipropileno"
+      ]
+    },
+    "metal": {
+      "query": "metal",
+      "aliases": [
+        "metal",
+        "metalicas",
+        "metalicos",
+        "metalica",
+        "metalico"
+      ]
+    },
+    "madera": {
+      "query": "madera",
+      "aliases": [
+        "madera"
+      ]
+    },
+    "inoxidable": {
+      "query": "acero inoxidable",
+      "aliases": [
+        "inoxidable",
+        "acero inoxidable"
+      ]
+    },
+    "pla": {
+      "query": "PLA",
+      "aliases": [
+        "pla"
+      ]
+    },
+    "petg": {
+      "query": "PETG",
+      "aliases": [
+        "petg"
+      ]
+    },
+    "abs": {
+      "query": "ABS",
+      "aliases": [
+        "abs"
+      ]
+    },
+    "tpu": {
+      "query": "TPU",
+      "aliases": [
+        "tpu"
+      ]
+    }
+  }
+}

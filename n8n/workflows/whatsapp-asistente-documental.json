@@ -1,0 +1,158 @@
+{
+  "updatedAt": "2026-11-04T16:47:58.000Z",
+  "createdAt": "2026-10-22T02:43:49.455Z",
+  "id": "AgenteWhatsAppEmpresa26",
+  "name": "WhatsApp - asistente documental",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "700700f3-2069-4fa9-a638-520a2b490acc",
+      "name": "Recibir WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-empresa-<SUFIJO_SECRETO>",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "typeVersion": 2.1,
+      "webhookId": "3cd75a45-2938-4594-b3be-04c2ac65987d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WaWebhookEmpresa26",
+          "name": "WhatsApp - eventos privados"
+        }
+      }
+    },
+    {
+      "id": "241d542f-3a19-4394-ad06-07be188312f1",
+      "name": "Filtrar y limpiar evento",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const body=$input.first().json.body || {};\nif(String(body.event || '').toLowerCase().replace(/_/g,'.')!=='messages.upsert' || body.instance!=='produccion2') return [];\nconst data=body.data;\nif(!data || typeof data!=='object' || Array.isArray(data) || typeof data.key?.fromMe!=='boolean') return [];\nconst key=data.key;\nif(key.fromMe && key.remoteJid!==\"<ID_GRUPO_WHATSAPP>@g.us\") return [];\nreturn [{json:{event:'messages.upsert',instance:'produccion2',sender:typeof body.sender==='string'?body.sender:undefined,data:{key:{id:key.id,remoteJid:key.remoteJid,remoteJidAlt:key.remoteJidAlt,participant:key.participant,participantAlt:key.participantAlt,fromMe:key.fromMe},messageTimestamp:data.messageTimestamp,participant:data.participant,message:data.message}}}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "108f00c6-05a1-4463-b444-55406b7e40e9",
+      "name": "Consultar documentos autorizados",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1/sistema/api/whatsapp_procesar.php",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 170000
+        }
+      },
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "WaBridgeEmpresa26",
+          "name": "WhatsApp - puente local"
+        }
+      }
+    },
+    {
+      "id": "84249ac9-0030-43eb-80f4-4c538d183c64",
+      "name": "Estado de procesamiento",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        720,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const r=$input.first().json; return [{json:{ok:r.ok===true,estado:r.status,tipo_respuesta:r.kind || null}}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "bc702fa6-3b4f-4643-8810-cfb064ccdc5c",
+      "name": "Cómo usar el agente",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -160
+      ],
+      "parameters": {
+        "content": "## WhatsApp · Biblioteca de la empresa\nLa instancia produccion2 entrega eventos de mensajes. Se filtran ecos automáticos y se eliminan la clave de Evolution y campos ajenos al evento antes de consultar el puente local.\n\nAdministra números, documentos y activación en Sistema de Gestión → WhatsApp. El agente inicia desactivado. Solo el grupo Prueba respuesta rápida puede habilitarse y requiere comandos /ia o /documentos, /resumen, /reporte.\n\nEl puente valida remitentes y documentos, evita duplicados y limita consultas. Groq responde sobre el contenido permitido; los PDF se generan localmente. Las respuestas salen por Evolution API. El flujo Notificaciones de paro conserva sus avisos actuales.\n\nNo se guardan cuerpos de ejecuciones ni claves en este flujo. Para probar, usa /ayuda en el grupo autorizado; también puedes usar otro número autorizado. Primero /ayuda y /documentos; después una pregunta y /reporte 1.\n\nEl número vinculado también puede usar comandos manuales en el grupo de pruebas si está autorizado. El puente reconoce los mensajes automáticos por su identificador o huella registrada antes del envío, para evitar bucles. Los mensajes propios en chats privados se omiten.",
+        "height": 360,
+        "width": 960
+      },
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Recibir WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y limpiar evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y limpiar evento": {
+      "main": [
+        [
+          {
+            "node": "Consultar documentos autorizados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar documentos autorizados": {
+      "main": [
+        [
+          {
+            "node": "Estado de procesamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "6b42fda8-cab8-4eb3-b6c5-77bb3424a623",
+  "activeVersionId": "6b42fda8-cab8-4eb3-b6c5-77bb3424a623",
+  "versionCounter": 3,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

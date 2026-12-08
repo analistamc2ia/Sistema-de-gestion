@@ -1,0 +1,5 @@
+# Datos privados generados para trasladar la instalacion.
+/_migracion/
+/.claude/
+**/__pycache__/
+*.pyc

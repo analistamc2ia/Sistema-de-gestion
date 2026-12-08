@@ -1,0 +1,5 @@
+<FilesMatch "^(upload_history\.json|chat_api\.php|chat_vista\.php|chat_fotos\.php|chat_analisis\.php|groq_bridge\.php)$">
+Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^uploads/ - [F,L]

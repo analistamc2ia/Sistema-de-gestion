@@ -1,0 +1,20 @@
+[Unit]
+Description=Busqueda documental local (nomic)
+After=network.target
+[Service]
+User=sistema-ia
+Group=sistema-ia
+Environment=HOME=/srv/sistema/ollama-models
+Environment=OLLAMA_MODELS=/srv/sistema/ollama-models/models
+Environment=OLLAMA_HOST=127.0.0.1:11434
+Environment=OLLAMA_KEEP_ALIVE=0
+Environment=OLLAMA_MAX_LOADED_MODELS=1
+Environment=OLLAMA_NUM_PARALLEL=1
+Environment=OLLAMA_NO_CLOUD=1
+ExecStart=/srv/sistema/ollama/bin/ollama serve
+Restart=on-failure
+RestartSec=5
+MemoryHigh=650M
+Nice=5
+[Install]
+WantedBy=multi-user.target

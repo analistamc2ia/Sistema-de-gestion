@@ -1,0 +1,168 @@
+{
+  "name": "sistema-gestion",
+  "services": {
+    "n8n": {
+      "image": "sg-snapshot/n8n:20261028-2.45.5",
+      "pull_policy": "never",
+      "container_name": "n8n",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "C:/xampp/sistema-private/stack/n8n.env",
+          "format": "raw"
+        }
+      ],
+      "stop_grace_period": "60s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "ports": [
+        "0.0.0.0:5678:5678/tcp"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "C:/Users/MC2/n8n-documentos",
+          "target": "/documentos"
+        },
+        {
+          "type": "bind",
+          "source": "C:/n8n-data",
+          "target": "/home/node/.n8n"
+        }
+      ],
+      "networks": [
+        "sistema"
+      ]
+    },
+    "chromadb": {
+      "image": "sg-snapshot/chromadb:20261022",
+      "pull_policy": "never",
+      "container_name": "chromadb",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "C:/xampp/sistema-private/stack/chromadb.env",
+          "format": "raw"
+        }
+      ],
+      "stop_grace_period": "60s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "ports": [
+        "127.0.0.1:8000:8000/tcp"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "C:/xampp/sistema-private/stack/chroma-data",
+          "target": "/data"
+        }
+      ],
+      "networks": [
+        "sistema"
+      ]
+    },
+    "evolution-api": {
+      "image": "sg-snapshot/evolution-api:20261022",
+      "pull_policy": "never",
+      "container_name": "evolution-api",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "C:/xampp/sistema-private/stack/evolution-api.env",
+          "format": "raw"
+        }
+      ],
+      "stop_grace_period": "60s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "ports": [
+        "0.0.0.0:8080:8080/tcp"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "C:/xampp/sistema-private/stack/evolution-instances",
+          "target": "/evolution/instances"
+        }
+      ],
+      "networks": [
+        "evolution"
+      ],
+      "depends_on": {
+        "evolution-postgres": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "evolution-postgres": {
+      "image": "sg-snapshot/evolution-postgres:20261022",
+      "pull_policy": "never",
+      "container_name": "evolution-postgres",
+      "restart": "unless-stopped",
+      "env_file": [
+        {
+          "path": "C:/xampp/sistema-private/stack/evolution-postgres.env",
+          "format": "raw"
+        }
+      ],
+      "stop_grace_period": "60s",
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "evolution_db",
+          "target": "/var/lib/postgresql/data"
+        }
+      ],
+      "networks": [
+        "evolution"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 20
+      }
+    }
+  },
+  "networks": {
+    "sistema": {
+      "name": "sistema-gestion-interna"
+    },
+    "evolution": {
+      "external": true,
+      "name": "evolution-net"
+    }
+  },
+  "volumes": {
+    "evolution_db": {
+      "external": true,
+      "name": "0876a18c9143735d33bd7338230a0055cbdfa2bfec6516559e49e2a5048d8f61"
+    }
+  }
+}

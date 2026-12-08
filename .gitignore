@@ -1,0 +1,34 @@
+# Configuración real y secretos: solo viven en el servidor
+config.json
+!servidor/config.example.json
+*.env
+*.cnf
+!servidor/mariadb.cnf
+mysql-app-password
+backup-config.json
+
+# Datos, bases y respaldos
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.sql.gz
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+*.log
+*.lock
+sistema/documentos/uploads/
+sistema/documentos/upload_history.json
+sistema/_migracion/
+
+# Python y herramientas
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

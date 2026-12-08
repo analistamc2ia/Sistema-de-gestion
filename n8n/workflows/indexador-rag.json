@@ -1,0 +1,278 @@
+{
+  "updatedAt": "2026-11-04T16:47:34.000Z",
+  "createdAt": "2026-09-11T03:26:44.755Z",
+  "id": "bsesquDv1lwGMA1h",
+  "name": "Indexador RAG",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "indexar",
+        "options": {},
+        "authentication": "headerAuth",
+        "responseMode": "lastNode"
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c3aa564c-c33d-4e39-9cba-a2d74e95e3d2",
+      "name": "Webhook",
+      "webhookId": "c696241d-c675-422d-bfe9-0c28f9646bf9",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SgInternalApi26",
+          "name": "Sistema interno - protegido"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body=$('Webhook').first().json.body || {}; const version_id=String(body.version_id || '');if(!/^[a-f0-9]{32}$/.test(version_id))throw new Error('Falta la versión documental.');\nconst texto  = $('Webhook').first().json.body?.texto  || $('Webhook').first().json.texto  || '';\nconst nombre = $('Webhook').first().json.body?.nombre || $('Webhook').first().json.nombre || '';\nconst area   = $('Webhook').first().json.body?.area   || $('Webhook').first().json.area   || '';\n\nconst chunks = [];\n\n// Detectar si el texto tiene estructura de Excel (nuestro delimitador ' | ' y saltos de línea)\nconst isStructuredData = texto.includes(' | ') && texto.includes('\\n');\n\nif (isStructuredData) {\n  // ESTRATEGIA 1: Chunking semántico para Excel/Tablas\n  // Separamos por filas en lugar de caracteres\n  const lineas = texto.split('\\n').map(l => l.trim()).filter(l => l.length > 10);\n  \n  let currentChunk = \"\";\n  // Agrupamos filas enteras hasta llegar a un aproximado de 800 caracteres\n  for (let i = 0; i < lineas.length; i++) {\n    if (currentChunk.length + lineas[i].length > 800 && currentChunk.length > 0) {\n      chunks.push({ json: { texto: currentChunk, nombre, area, version_id, chunk_id: `${version_id}_${chunks.length}` } });\n      currentChunk = lineas[i];\n    } else {\n      currentChunk += (currentChunk ? '\\n' : '') + lineas[i];\n    }\n  }\n  if (currentChunk.length > 0) {\n    chunks.push({ json: { texto: currentChunk, nombre, area, version_id, chunk_id: `${version_id}_${chunks.length}` } });\n  }\n\n} else {\n  // ESTRATEGIA 2: Chunking original por caracteres para PDFs o Words\n  const chunkSize = 500;\n  const overlap = 50;\n  for (let i = 0; i < texto.length; i += chunkSize - overlap) {\n    const chunk = texto.substring(i, i + chunkSize).trim();\n    if (chunk.length > 50) {\n      chunks.push({ json: { texto: chunk, nombre, area, version_id, chunk_id: `${version_id}_${chunks.length}` } });\n    }\n  }\n}\n\nreturn chunks.length > 0 ? chunks : [{ json: { texto, nombre, area, version_id, chunk_id: version_id + '_0' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "cff374ab-3119-48cd-b007-a179019a71a7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/embeddings",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "nomic-embed-text"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.texto }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "fc327838-79fb-429e-9305-2a30b68d41f9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8000/api/v2/tenants/default_tenant/databases/default_database/collections/{{ $('HTTP Request2').first().json.id }}/upsert",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "ids",
+              "value": "={{ [$json.chunk_id] }}"
+            },
+            {
+              "name": "embeddings",
+              "value": "={{ [$json.embedding] }}"
+            },
+            {
+              "name": "documents",
+              "value": "={{ [$json.texto] }}"
+            },
+            {
+              "name": "metadatas",
+              "value": "={{ [{\"nombre\":$json.nombre,\"area\":$json.area,\"version_id\":$json.version_id}] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "f3a49e9e-0477-4920-b2c1-7cdf4216081e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d69cb504-9e34-4944-a755-56f7fda7c4dc",
+              "name": "embedding",
+              "value": "={{ $json.embedding }}",
+              "type": "array"
+            },
+            {
+              "id": "5006509f-f123-4677-8c5c-99d9cf7c03ab",
+              "name": "chunk_id",
+              "value": "={{ $('Code in JavaScript').item.json.chunk_id }}",
+              "type": "string"
+            },
+            {
+              "id": "bd1c0388-0ef2-425d-b918-0e5254df30e1",
+              "name": "texto",
+              "value": "={{ $('Code in JavaScript').item.json.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "aae44d7b-2003-4f76-8623-5760410da4cb",
+              "name": "nombre",
+              "value": "={{ $('Code in JavaScript').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "0d0fddfd-3a3b-478a-95bd-7fef61e60eb1",
+              "name": "area",
+              "value": "={{ $('Code in JavaScript').item.json.area }}",
+              "type": "string"
+            },
+            {
+              "id": "792b754f-61d5-4b40-94ee-aafbfd4921bc",
+              "name": "version_id",
+              "value": "={{ $('Code in JavaScript').item.json.version_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "00750d9b-bb8e-4750-af6b-364f244defd9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/api/v2/tenants/default_tenant/databases/default_database/collections/documentos",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "94a24884-d0e7-4c4f-a790-e0477362a7bb",
+      "name": "HTTP Request2"
+    },
+    {
+      "id": "19e61319-f1b5-4050-aca5-c7b7d84c8f1e",
+      "name": "Confirmar indexación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{ok:true,chunks:$('Code in JavaScript').all().length,version_id:$('Webhook').first().json.body.version_id}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Confirmar indexación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "ddb8195c-0717-4e4e-be38-c9e053cb82c0",
+  "activeVersionId": "ddb8195c-0717-4e4e-be38-c9e053cb82c0",
+  "versionCounter": 85,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

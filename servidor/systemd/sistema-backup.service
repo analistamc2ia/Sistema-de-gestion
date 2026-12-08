@@ -1,0 +1,13 @@
+[Unit]
+Description=Respaldo privado y verificado del Sistema de Gestion
+After=docker.service sistema-db.service
+[Service]
+Type=oneshot
+Environment=SISTEMA_PRIVATE_DIR=/srv/sistema/sistema-private
+Environment=SISTEMA_BACKUP_CONFIG=/srv/sistema/despliegue/backup-config.json
+ExecStartPre=/usr/bin/rm -f /srv/sistema/sistema-private/ops/backup.request
+ExecStart=/srv/sistema/venv/bin/python /srv/sistema/web/sistema/tools/backup_system.py --run
+Nice=15
+IOSchedulingClass=idle
+UMask=0027
+TimeoutStartSec=3600

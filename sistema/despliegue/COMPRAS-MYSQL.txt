@@ -1,0 +1,66 @@
+Compras en la base MySQL del sistema — 10/11/2026
+
+ALCANCE
+El histórico de compras, grupos autorizados, preferencias, auditoría,
+consultas y cola de respuestas comparten mysql_database con los usuarios
+y conversaciones del sistema. XAMPP utiliza MariaDB, compatible con MySQL.
+Esta migración no cambia el catálogo documental ni bases de otros servicios.
+
+CONFIGURACIÓN
+private_root/config.json: compras_driver = "mysql".
+Se reutilizan mysql_host, mysql_port (3306 por defecto), mysql_database,
+mysql_user y mysql_password. No duplicar contraseñas en código o consola.
+PHP requiere PDO_MySQL; para migrar también requiere PDO_SQLite.
+No cambia la instancia, el token ni la autorización de grupos de Green API.
+La localidad sigue siendo manual; los precios siguen siendo MXN/kg.
+
+MIGRACIÓN DE UNA INSTALACIÓN AÚN EN SQLITE
+1. Respaldar y verificar la base MySQL existente y los archivos de la aplicación.
+2. Detener el receptor Green API. No activar otro consumidor de su cola.
+3. Instalar el código compatible con ambos motores y cerrar las peticiones
+   de compras. Mantener compras_driver=sqlite (o sin definir) hasta migrar.
+4. Ejecutar con PHP desde consola:
+     php tools/migrate_compras_mysql.php --apply
+   El script usa la configuración privada habitual (SISTEMA_PRIVATE_DIR
+   si está definida), nunca recibe credenciales como argumentos.
+5. El script rechaza conexiones activas, un respaldo en curso o tablas de
+   compras existentes en MySQL. Respalda SQLite y config.json dentro de
+   private_root/ops/compras-mysql-<fecha>-<identificador>.
+6. Crea tablas InnoDB con utf8mb4 e importa las nueve tablas en una transacción.
+   Compara recuentos y SHA-256 de todos los valores, no solo los totales;
+   conserva identificadores y secuencias. Activa MySQL únicamente tras pasar
+   la verificación. Guarda verification.json sin claves ni mensajes.
+7. Comprobar Compras y precios, filtros, gráficas y Bot de compras. Restaurar
+   el estado previo de la tarea automática; no habilitar una tarea que ya
+   estuviera deshabilitada. Si se cambia de servidor, activar la conexión
+   explícitamente desde el administrador, como describe GREEN-API.txt.
+8. Crear y verificar un nuevo respaldo MySQL después de la migración.
+
+TABLAS
+cp_mensajes: publicaciones de origen y procedencia.
+cp_ofertas: productos, precios, localidad y estado de revisión.
+cp_grupos: permisos y fechas de habilitación.
+cp_auditoria: cambios manuales y de configuración.
+cp_config / cp_control / cp_consultas: configuración y control del bot.
+ga_outbox / ga_runtime: respuestas y estado del receptor.
+cp_storage: versión del esquema y bloqueo de escrituras breves.
+
+OPERACIÓN Y RECUPERACIÓN
+Si MySQL no está disponible, se informa un error; no se cambia a SQLite
+automáticamente ni se dividen las cotizaciones entre dos bases.
+El receptor vuelve a abrir la conexión tras un fallo de base y recupera
+envíos interrumpidos como inciertos, evitando reenvíos sin confirmación.
+Los bloqueos, claves únicas y transacciones conservan la deduplicación y
+el límite de respuestas al recibir mensajes simultáneos.
+El SQLite original permanece intacto. No volver a él después de recibir
+nuevos datos en MySQL: se perderían las cotizaciones posteriores.
+Si falla la importación antes de activar MySQL, la aplicación sigue en SQLite.
+Revisar las tablas de destino antes de reintentar; nunca sobrescribirlas.
+La creación del esquema y el ajuste de secuencias quedan fuera de la
+transacción de datos porque MySQL confirma instrucciones DDL por separado.
+Mantener todos los respaldos privados: contienen datos y credenciales.
+
+Referencias técnicas:
+https://www.php.net/manual/en/ref.pdo-mysql.php
+https://dev.mysql.com/doc/refman/8.4/en/implicit-commit.html
+https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/for-update

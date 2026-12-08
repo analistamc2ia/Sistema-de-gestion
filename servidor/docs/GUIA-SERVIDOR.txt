@@ -1,0 +1,83 @@
+SISTEMA DE GESTION - SERVIDOR DE LA EMPRESA
+4 de noviembre de 2026
+
+ACCESO
+Sistema: http://10.17.9.123/sistema/
+n8n: http://10.17.9.123:5678/
+Plataforma existente: http://10.17.9.123/MejoraContinua/views/login.php
+Se conservan las cuentas del Sistema de Gestion y del n8n local migrado.
+Las direcciones funcionan en la red de la empresa o mediante su VPN.
+No se configuraron acceso publico ni HTTPS en esta migracion.
+
+UBICACION EN UBUNTU
+/srv/sistema/web/sistema: aplicacion PHP.
+/srv/sistema/sistema-private: configuracion privada, catalogo y versiones.
+/srv/sistema/documentos: archivos compartidos con las automatizaciones.
+/srv/sistema/n8n: base, credenciales cifradas y datos de n8n.
+/srv/sistema/mysql: base de datos del Sistema de Gestion.
+/srv/sistema/whatsapp-agente-data: datos del asistente de WhatsApp.
+/srv/sistema/reportes-data: reportes generados.
+/srv/sistema/chat-analitico-data: cache de fuentes publicas.
+/srv/sistema/despliegue: configuracion de servicios y recuperacion.
+/srv/sistema/respaldos: respaldos privados.
+No publicar las carpetas privadas dentro del sitio web.
+
+ARRANQUE
+Apache, Docker y los servicios sistema-db, sistema-embeddings y
+sistema-green-api se inician con Ubuntu. Los contenedores del proyecto
+usan reinicio automatico. La computadora de Alonso no es necesaria
+para la operacion una vez completada la migracion.
+Ollama se conserva en el servidor solo para la busqueda documental
+con nomic-embed-text. Las respuestas de IA se procesan mediante Groq.
+
+RESPALDOS
+Horario: todos los dias a las 18:30, zona America/Mexico_City.
+Retencion: los 7 respaldos verificados mas recientes.
+El proceso prueba restauraciones aisladas de MySQL y PostgreSQL,
+comprueba SQLite y verifica la integridad del archivo comprimido.
+Tambien conserva paquetes separados con las imagenes de Docker y
+los archivos del modelo local necesarios para la recuperacion.
+Guardar una copia adicional fuera de esta VM para cubrir una falla
+completa del disco o de la maquina virtual.
+Las cuentas en papelera se revisan a las 04:00 de Guadalajara:
+tras 30 dias se eliminan la cuenta y su historial privado; se conservan
+los documentos compartidos.
+
+PARA EL ENCARGADO DE SISTEMAS
+Consultar los servicios sistema-db, sistema-embeddings, sistema-green-api,
+sistema-backup y los temporizadores sistema-backup.timer y sistema-limpieza.timer.
+La definicion de los contenedores esta en:
+/srv/sistema/despliegue/compose.server.json
+Los archivos de configuracion contienen credenciales: no compartirlos
+por correo, chat ni capturas de pantalla.
+
+CONVIVENCIA CON LA PLATAFORMA EXISTENTE
+El sistema usa una base separada en 127.0.0.1:3307 y una cookie de sesion
+SISTEMA_GESTION. La otra plataforma y su base del puerto 3306 se conservan.
+La copia anterior de n8n del servidor permanece detenida, con su volumen
+original intacto y reinicio automatico desactivado. No iniciar ambas
+instancias de n8n a la vez: comparten el puerto 5678.
+El n8n publicado es la copia completa migrada desde la computadora.
+
+RECUPERACION
+Configuracion anterior del servidor:
+/home/alonso/migracion-sistema-20261104/respaldo-servidor-anterior/
+Para volver al n8n anterior, Sistemas debe detener sistema-n8n antes de
+iniciar n8n y restablecer su politica original desde el respaldo.
+Esto recupera el n8n previo del servidor, no el Sistema de Gestion completo.
+Para recuperar el sistema completo, restaurar el respaldo verificado,
+sus bases y permisos, junto con las imagenes de Docker y el modelo.
+No ejecutar receptores de WhatsApp en dos instalaciones al mismo tiempo.
+
+CAPACIDAD Y RED
+VM actual: 1 CPU virtual, aproximadamente 1.6 GB de RAM y 1.9 GB de swap.
+Se limito el paralelismo y se ajustaron servicios para esta capacidad.
+El tiempo de respuesta con varios usuarios debe evaluarse en uso real.
+Durante la transferencia se observaron errores de recepcion de la
+tarjeta virtual y lentitud TCP. Las copias finales se verificaron por
+hash; conviene que Sistemas revise la red de la VM. No se modificaron
+las direcciones de red ni se reinicio la VM durante la migracion.
+
+COMPROBACION FINAL
+Consultar el acta de verificacion de la migracion para el estado final
+de las pruebas, el primer respaldo y cualquier pendiente.

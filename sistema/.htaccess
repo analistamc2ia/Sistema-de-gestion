@@ -1,0 +1,11 @@
+Options -Indexes
+
+RewriteEngine On
+# El paquete contiene bases de datos y configuracion privada.
+RewriteRule ^_migracion(?:/|$) - [F,L,NC]
+# La configuracion de las herramientas de desarrollo no forma parte del sitio.
+RewriteRule ^\.claude(?:/|$) - [F,L,NC]
+
+<FilesMatch "^(\.gitignore|\.env(?:\..*)?)$">
+    Require all denied
+</FilesMatch>

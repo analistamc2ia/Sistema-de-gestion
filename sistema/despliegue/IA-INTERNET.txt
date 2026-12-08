@@ -1,0 +1,130 @@
+ASISTENTE IA: CONVERSACIÓN, DOCUMENTOS Y CONSULTAS PÚBLICAS
+Actualización: 26/10/2026
+
+USO
+Se puede iniciar una conversación sin seleccionar documentos ni fotografías.
+Nueva conversación libera el contexto seleccionado. La biblioteca y las
+comparaciones siguen disponibles; el historial continúa siendo privado por
+cuenta. El asistente puede ayudar a redactar, explicar, comparar, calcular,
+planear e investigar, con especial atención al trabajo de la empresa.
+
+INTERNET
+Complementar con internet permite consultar información pública cuando la
+pregunta lo necesita. Tener la casilla activa no implica que cada respuesta
+haya utilizado internet. La etiqueta Web y los enlaces indican fuentes
+realmente consultadas; el detalle Búsqueda pública realizada permite revisar
+los términos enviados. Sin búsqueda web, el modelo sigue respondiendo mediante
+GroqCloud con conocimiento general y el contexto disponible.
+
+Las consultas automáticas de ingredientes, conceptos y compras se construyen
+localmente con términos públicos del catálogo. Ejemplo: proveedores de tarimas
+industriales en Guadalajara. No se envían al buscador la pregunta original,
+el historial, los archivos, las fotos, nombres internos, cifras ni códigos.
+El contexto sí puede enviarse a Groq para responder, conforme a la integración
+existente. Búsqueda e inferencia son pasos distintos.
+
+Cuando un tema no se reconoce automáticamente, el usuario puede escribir
+Términos públicos para esa pregunta. Este campo es opcional y se vacía después
+de enviarlo. Su contenido se envía expresamente al buscador: usar solo el tema,
+producto y ciudad, sin información interna ni nombres de personas. Se rechazan
+cifras, códigos, enlaces, correos y marcadores de datos internos. Nunca se
+rellena este campo copiando el texto de un documento o de la conversación.
+
+FUENTES
+Las consultas técnicas institucionales conservan su lista de dominios.
+Las compras y consultas públicas explícitas admiten sitios públicos HTTPS,
+priorizando páginas oficiales de fabricantes, distribuidores u otras fuentes
+primarias. PHP lee extractos de las páginas originales; no utiliza una síntesis
+generada por el buscador como prueba. Las afirmaciones comerciales no certifican
+stock, precios, capacidades, cobertura ni cumplimiento de un proveedor.
+
+Las descargas verifican certificados y direcciones DNS públicas, fijan la IP
+comprobada y validan cada redirección. No acceden a localhost, IP privadas,
+servicios internos ni metadatos de nube. Tienen límites de tamaño y tiempo.
+Los enlaces y las referencias [W] deben corresponder a fuentes disponibles;
+los documentos usan [D]. Los avisos de búsqueda aparecen separados de la
+respuesta para evitar duplicaciones. Una búsqueda fallida permite continuar
+la conversación sin afirmar que se consultaron fuentes.
+
+EXTENSIÓN Y CUOTA
+Automática adapta la longitud a la solicitud. Breve usa hasta 350 tokens;
+el valor normal es 500; comparaciones pueden usar 600; las búsquedas de compras
+y Más detalle admiten hasta 900 en texto. Con fotografías, el techo es 600.
+Si la generación alcanza su techo, se intenta una única versión compacta de
+hasta la mitad del presupuesto inicial, con máximo 350 tokens. No se devuelve
+la respuesta parcial. Las búsquedas adicionales y los reintentos consumen
+cuota; los límites de la cuenta de Groq permanecen vigentes.
+
+CONTEXTO Y FOTOS
+Hasta dos fotografías actuales por mensaje, 3 MiB cada una y 6 MiB combinadas.
+Con dos fotos, el documento seleccionado aporta solo texto. Con una foto se
+puede añadir una imagen documental si cabe. Las fotos actuales se mantienen
+adjuntas para las siguientes preguntas hasta quitarlas o cambiar de contexto.
+El historial guarda texto y nombres, no las fotografías: al reabrir una
+conversación hay que adjuntarlas de nuevo.
+
+Las comparaciones de archivos conservan como máximo una imagen por fuente y
+fragmentos equilibrados de ambas, sin duplicar el texto completo. El historial
+más antiguo se reduce primero para respetar el presupuesto de entrada. Ante
+HTTP 413 se intenta una única entrada reducida conservando ambas fuentes.
+Una lectura parcial no demuestra que un dato o una relación no existan.
+
+CATÁLOGOS Y CONFIGURACIÓN
+- documentos/chat_web_catalogo.json: ingredientes, conceptos y fuentes técnicas.
+- documentos/chat_busqueda_catalogo.json: productos de compra, materiales y ciudades.
+- Flujo Chat PHP - GroqCloud: valida los mismos identificadores públicos,
+  controla los presupuestos y conserva las credenciales fuera del navegador.
+Los cambios en catálogos que construyan consultas deben sincronizarse con la
+validación del flujo. No añadir datos internos a los catálogos públicos.
+Ante una cuota temporal de generación, la interfaz respeta retry-after y
+muestra una cuenta regresiva. Permite preparar texto mientras bloquea nuevos
+envíos y resúmenes. La espera se conserva al recargar la misma pestaña.
+
+
+WHATSAPP
+El bot reutiliza la política de conversación y el buscador público del chat.
+Puede conversar sin documentos seleccionados y sigue consultando únicamente
+los archivos autorizados en WhatsApp. No utiliza la biblioteca global del chat
+web para ampliar permisos. La selección de archivos, resúmenes y reportes
+mantiene sus rutas explícitas. Las fotografías siguen disponibles en la página.
+
+Las búsquedas pueden desactivarse en WhatsApp o pedirse sin internet en el
+mensaje. Para temas no reconocidos se admite «búsqueda pública: tema y ciudad»;
+ese texto público explícito se valida con las mismas reglas del chat. Las
+búsquedas automáticas solo envían identificadores del catálogo público. No se
+copian al buscador preguntas, documentos ni historial interno.
+
+El contexto sigue separado por persona y chat durante 24 horas. Los turnos de
+archivos se invalidan si cambia o se revoca una fuente; las conversaciones
+generales no adquieren evidencia de documentos anteriores. Las respuestas son
+breves, con viñetas y enlaces adecuados para WhatsApp, y usan un techo normal
+de 500 tokens. Las cuotas de Groq se comparten con el sistema. Si Groq devuelve
+retry-after, el bot respeta la pausa de generación; la ayuda, los listados y los
+reportes locales continúan disponibles. No se habilitan respuestas para otros
+grupos ni números y se conservan la prevención de bucles y la deduplicación.
+
+
+Actualización de búsqueda pública en WhatsApp (26 de octubre de 2026)
+El catálogo de compras reconoce filamentos, filamentos para impresión tridimensional, materiales PLA/PETG/ABS/TPU y el alias GDL de Guadalajara. La palabra filamentos por sí sola no presupone un uso concreto. El catálogo se sincroniza con el nodo Validar solicitud PHP del puente n8n.
+Si un tema no se reconoce, WhatsApp pide palabras públicas mediante búsqueda pública: tema ciudad. Si faltan fuentes verificables o hay una cuota de búsqueda agotada, comunica ese estado real sin encargar al modelo una explicación de sus propias herramientas. No se envían preguntas completas ni contexto interno al buscador automático.
+
+
+INDICADORES DE CUOTA DE IA (26 de octubre de 2026)
+Indicadores muestra las últimas lecturas reales por modelo: solicitudes restantes por día (RPD), tokens por minuto (TPM) y pausas retry-after. No calcula un saldo diario de tokens ni un saldo monetario; Groq no proporciona el primero en estas cabeceras. No se inventa una reposición cuando pasa el tiempo. Las lecturas son compartidas por la organización y pueden cambiar por uso externo.
+Los flujos de chat/búsqueda y lector (incluida su prueba sin envíos) guardan únicamente modelo, fecha, estado HTTP y cabeceras de cuota permitidas en el archivo privado cuotas-ia.json. No se registran claves, preguntas, documentos ni respuestas. La captura es auxiliar; su fallo no cambia la respuesta ni las acciones de los flujos. La sección de cuota lee este archivo mediante api/ia_uso.php y no genera llamadas de inferencia.
+La escritura api/ia_metricas.php requiere la credencial interna existente. La lectura exige sesión de administrador o gerente. Las lecturas se renuevan al recibir respuestas de Groq, incluso reintentos compactos; una consulta con caché web no genera una nueva lectura de búsqueda. El registro privado se incluye en los respaldos del sistema.
+Fuente de las unidades de las cabeceras: https://console.groq.com/docs/rate-limits
+
+
+ESTADO DE SERVICIOS EN INDICADORES
+La tarjeta Asistente IA · GroqCloud comprueba la credencial y disponibilidad del modelo mediante la acción estado del puente existente, que consulta GET /models sin generar una respuesta. La tarjeta Búsqueda documental local verifica que Ollama responda y tenga nomic-embed-text instalado mediante GET /api/tags. Ollama y ChromaDB continúan sirviendo a la búsqueda semántica documental; la generación de respuestas utiliza GroqCloud.
+
+
+PRESUPUESTO DEL LECTOR DE DOCUMENTOS
+Las imágenes extraídas se adaptan por resolución y la síntesis recibe fragmentos representativos de todas las páginas con texto cuando hace falta. El texto completo y el original permanecen archivados para consulta y trazabilidad. La selección se declara en Alcance de la lectura. Un HTTP 413 activa una sola entrada menor (hasta dos imágenes de 768 px y 4,000 caracteres representativos), conservando la salida normal de 500 tokens. El reintento de salida truncada conserva su techo de 250 tokens. Nunca se guarda como resumen completo una respuesta parcial o un error de Groq.
+
+2026-10-27 — Respuestas del chat y registro de cuota
+El puente Chat PHP - GroqCloud devuelve explícitamente el resultado normalizado de generación, estado o búsqueda con Respond to Webhook. La rama de métricas no determina la respuesta HTTP. PHP rechaza resultados sin texto completo y el navegador muestra un aviso legible si recibe JSON no válido. Se conservan credenciales, modelos y permisos.
+
+2026-10-27 — Recuperación de la conexión del chat
+La comprobación de disponibilidad hace como máximo dos intentos y permite reintentar desde el chat si falla. Muestra el motivo recibido y distingue errores de sesión. Respeta retry_after y no modifica credenciales ni permisos. Se mantiene la biblioteca compartida y el historial privado. La comprobación usa el endpoint de estado y no genera respuestas de IA.

@@ -1,0 +1,758 @@
+{
+  "version": 2,
+  "topics": {
+    "diagramas": {
+      "label": "Diagramas y relación entre procesos",
+      "query": "ASQ flowchart SIPOC process mapping relationships process outputs inputs handoffs",
+      "aliases": [
+        "diagrama",
+        "flujo",
+        "sipoc",
+        "flowchart"
+      ]
+    },
+    "almacenamiento": {
+      "label": "Almacenamiento y trazabilidad",
+      "query": "FDA FAO food warehouse storage labeling traceability quality release",
+      "aliases": [
+        "almacen",
+        "almacenamiento",
+        "inventario",
+        "trazabilidad",
+        "etiquetado"
+      ]
+    },
+    "molienda": {
+      "label": "Molienda y granulometría",
+      "query": "FAO spices grinding particle size granulometry quality control process",
+      "aliases": [
+        "molienda",
+        "moler",
+        "granulometria",
+        "tamizado",
+        "micronizado"
+      ]
+    },
+    "calidad": {
+      "label": "Control de calidad",
+      "query": "ASQ FAO food quality control nonconforming outputs process release specifications",
+      "aliases": [
+        "calidad",
+        "humedad",
+        "especificaciones",
+        "liberacion",
+        "adulteracion"
+      ]
+    },
+    "mantenimiento": {
+      "label": "Mantenimiento industrial",
+      "query": "NIST manufacturing equipment preventive corrective maintenance guidance",
+      "aliases": [
+        "mantenimiento",
+        "maquinaria",
+        "averia",
+        "lubricacion"
+      ]
+    },
+    "procesos": {
+      "label": "Gestión y mejora de procesos",
+      "query": "ASQ process management process map inputs outputs documentation continuous improvement",
+      "aliases": [
+        "proceso",
+        "procesos",
+        "documentacion",
+        "mejora continua",
+        "estandarizacion"
+      ]
+    },
+    "productos": {
+      "label": "Productos, ingredientes y materias primas",
+      "query": "FAO spices herbs food ingredients identification properties culinary industrial uses",
+      "aliases": [
+        "especia",
+        "especias",
+        "ingrediente",
+        "ingredientes",
+        "materia prima",
+        "materias primas"
+      ]
+    },
+    "historia": {
+      "label": "Origen e historia de los ingredientes",
+      "query": "Kew FAO spices herbs historical origin native range early cultivation culinary history",
+      "aliases": [
+        "historia",
+        "historico",
+        "origen",
+        "procedencia",
+        "domesticacion"
+      ]
+    },
+    "inocuidad": {
+      "label": "Inocuidad de los alimentos",
+      "query": "FDA FAO WHO food safety spices hazards contamination HACCP hygiene",
+      "aliases": [
+        "inocuidad",
+        "haccp",
+        "peligro",
+        "contaminacion",
+        "microbiologia",
+        "salmonella",
+        "limpieza",
+        "desinfeccion"
+      ]
+    },
+    "empaque": {
+      "label": "Envases y conservación",
+      "query": "FAO FDA food packaging spices barrier moisture oxygen storage stability",
+      "aliases": [
+        "empaque",
+        "envase",
+        "envasado",
+        "embalaje",
+        "conservacion",
+        "vida util"
+      ]
+    },
+    "normas": {
+      "label": "Sistemas de gestión y buenas prácticas",
+      "query": "ISO ASQ FAO food quality management good manufacturing practices HACCP general guidance",
+      "aliases": [
+        "iso",
+        "norma",
+        "normas",
+        "bpm",
+        "buenas practicas"
+      ]
+    },
+    "seguridad": {
+      "label": "Seguridad y operación industrial",
+      "query": "OSHA NIOSH food manufacturing occupational safety dust machine guarding ergonomics",
+      "aliases": [
+        "seguridad industrial",
+        "ergonomia",
+        "epp",
+        "polvo combustible",
+        "riesgo laboral"
+      ]
+    }
+  },
+  "subjects": {
+    "anis_verde": {
+      "label": "Anís verde",
+      "query": "aniseed Pimpinella anisum",
+      "aliases": [
+        "anis verde",
+        "anis comun",
+        "pimpinella anisum",
+        "aniseed",
+        "anis"
+      ],
+      "sources_by_aspect": {
+        "origen": [
+          "https://agris.fao.org/search/es/records/647760585eb437ddff77aa68",
+          "https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=8595"
+        ]
+      }
+    },
+    "anis_estrellado": {
+      "label": "Anís estrellado",
+      "query": "star anise food spice",
+      "aliases": [
+        "anis estrellado",
+        "star anise"
+      ]
+    },
+    "comino": {
+      "label": "Comino",
+      "query": "cumin spice",
+      "aliases": [
+        "comino",
+        "cumin"
+      ]
+    },
+    "oregano": {
+      "label": "Orégano",
+      "query": "oregano herb spice",
+      "aliases": [
+        "oregano"
+      ]
+    },
+    "canela": {
+      "label": "Canela",
+      "query": "cinnamon spice",
+      "aliases": [
+        "canela",
+        "cinnamon"
+      ]
+    },
+    "pimienta_negra": {
+      "label": "Pimienta negra",
+      "query": "black pepper spice",
+      "aliases": [
+        "pimienta negra",
+        "black pepper"
+      ]
+    },
+    "pimienta_blanca": {
+      "label": "Pimienta blanca",
+      "query": "white pepper spice",
+      "aliases": [
+        "pimienta blanca",
+        "white pepper"
+      ]
+    },
+    "pimienta_jamaica": {
+      "label": "Pimienta de Jamaica",
+      "query": "allspice",
+      "aliases": [
+        "pimienta de jamaica",
+        "pimienta gorda",
+        "allspice"
+      ]
+    },
+    "cayena": {
+      "label": "Pimienta de Cayena",
+      "query": "cayenne pepper spice",
+      "aliases": [
+        "pimienta de cayena",
+        "cayena",
+        "cayenne"
+      ]
+    },
+    "paprika": {
+      "label": "Paprika y pimentón",
+      "query": "paprika spice",
+      "aliases": [
+        "paprika",
+        "pimenton"
+      ]
+    },
+    "chile": {
+      "label": "Chile",
+      "query": "chili pepper spice",
+      "aliases": [
+        "chile",
+        "chili"
+      ]
+    },
+    "clavo": {
+      "label": "Clavo de olor",
+      "query": "clove spice",
+      "aliases": [
+        "clavo de olor",
+        "clavo",
+        "clove"
+      ]
+    },
+    "curcuma": {
+      "label": "Cúrcuma",
+      "query": "turmeric spice",
+      "aliases": [
+        "curcuma",
+        "turmeric"
+      ]
+    },
+    "jengibre": {
+      "label": "Jengibre",
+      "query": "ginger spice",
+      "aliases": [
+        "jengibre",
+        "ginger"
+      ]
+    },
+    "laurel": {
+      "label": "Laurel",
+      "query": "bay leaf culinary herb",
+      "aliases": [
+        "laurel",
+        "bay leaf"
+      ]
+    },
+    "tomillo": {
+      "label": "Tomillo",
+      "query": "thyme culinary herb",
+      "aliases": [
+        "tomillo",
+        "thyme"
+      ]
+    },
+    "romero": {
+      "label": "Romero",
+      "query": "rosemary culinary herb",
+      "aliases": [
+        "romero",
+        "rosemary"
+      ]
+    },
+    "albahaca": {
+      "label": "Albahaca",
+      "query": "basil culinary herb",
+      "aliases": [
+        "albahaca",
+        "basil"
+      ]
+    },
+    "mejorana": {
+      "label": "Mejorana",
+      "query": "marjoram culinary herb",
+      "aliases": [
+        "mejorana",
+        "marjoram"
+      ]
+    },
+    "cilantro": {
+      "label": "Cilantro y coriandro",
+      "query": "coriander cilantro herb spice",
+      "aliases": [
+        "semilla de cilantro",
+        "cilantro",
+        "coriandro",
+        "coriander"
+      ]
+    },
+    "perejil": {
+      "label": "Perejil",
+      "query": "parsley culinary herb",
+      "aliases": [
+        "perejil",
+        "parsley"
+      ]
+    },
+    "eneldo": {
+      "label": "Eneldo",
+      "query": "dill culinary herb",
+      "aliases": [
+        "eneldo",
+        "dill"
+      ]
+    },
+    "hinojo": {
+      "label": "Hinojo",
+      "query": "fennel spice",
+      "aliases": [
+        "hinojo",
+        "fennel"
+      ]
+    },
+    "cardamomo": {
+      "label": "Cardamomo",
+      "query": "cardamom spice",
+      "aliases": [
+        "cardamomo",
+        "cardamom"
+      ]
+    },
+    "nuez_moscada": {
+      "label": "Nuez moscada",
+      "query": "nutmeg spice",
+      "aliases": [
+        "nuez moscada",
+        "nutmeg"
+      ]
+    },
+    "mostaza": {
+      "label": "Mostaza",
+      "query": "mustard seed food spice",
+      "aliases": [
+        "mostaza",
+        "mustard"
+      ]
+    },
+    "ajonjoli": {
+      "label": "Ajonjolí",
+      "query": "sesame seed food ingredient",
+      "aliases": [
+        "ajonjoli",
+        "sesamo",
+        "sesame"
+      ]
+    },
+    "ajo": {
+      "label": "Ajo",
+      "query": "garlic food ingredient",
+      "aliases": [
+        "ajo",
+        "garlic"
+      ]
+    },
+    "cebolla": {
+      "label": "Cebolla",
+      "query": "onion food ingredient",
+      "aliases": [
+        "cebolla",
+        "onion"
+      ]
+    },
+    "vainilla": {
+      "label": "Vainilla",
+      "query": "vanilla food ingredient",
+      "aliases": [
+        "vainilla",
+        "vanilla"
+      ]
+    },
+    "azafran": {
+      "label": "Azafrán",
+      "query": "saffron spice",
+      "aliases": [
+        "azafran",
+        "saffron"
+      ]
+    },
+    "achiote": {
+      "label": "Achiote",
+      "query": "annatto food spice",
+      "aliases": [
+        "achiote",
+        "annatto"
+      ]
+    },
+    "epazote": {
+      "label": "Epazote",
+      "query": "epazote culinary herb",
+      "aliases": [
+        "epazote"
+      ]
+    },
+    "hierbabuena": {
+      "label": "Hierbabuena",
+      "query": "spearmint culinary herb",
+      "aliases": [
+        "hierbabuena",
+        "spearmint"
+      ]
+    },
+    "menta": {
+      "label": "Menta",
+      "query": "mint culinary herb",
+      "aliases": [
+        "menta",
+        "mint"
+      ]
+    },
+    "cacao": {
+      "label": "Cacao",
+      "query": "cocoa food ingredient",
+      "aliases": [
+        "cacao",
+        "cocoa"
+      ]
+    },
+    "cafe": {
+      "label": "Café",
+      "query": "coffee food ingredient",
+      "aliases": [
+        "cafe",
+        "coffee"
+      ]
+    },
+    "maiz": {
+      "label": "Maíz",
+      "query": "maize food grain",
+      "aliases": [
+        "maiz",
+        "maize"
+      ]
+    },
+    "trigo": {
+      "label": "Trigo",
+      "query": "wheat food grain",
+      "aliases": [
+        "trigo",
+        "wheat"
+      ]
+    },
+    "arroz": {
+      "label": "Arroz",
+      "query": "rice food grain",
+      "aliases": [
+        "arroz",
+        "rice"
+      ]
+    },
+    "soya": {
+      "label": "Soya",
+      "query": "soybean food ingredient",
+      "aliases": [
+        "soya",
+        "soja",
+        "soybean"
+      ]
+    },
+    "sal": {
+      "label": "Sal",
+      "query": "salt food ingredient",
+      "aliases": [
+        "sal",
+        "salt"
+      ]
+    },
+    "azucar": {
+      "label": "Azúcar",
+      "query": "sugar food ingredient",
+      "aliases": [
+        "azucar",
+        "sugar"
+      ]
+    }
+  },
+  "concepts": {
+    "5s": {
+      "label": "Metodología 5S",
+      "query": "ASQ 5S workplace organization manufacturing",
+      "aliases": [
+        "5s",
+        "cinco eses"
+      ]
+    },
+    "kaizen": {
+      "label": "Kaizen",
+      "query": "ASQ kaizen continuous improvement",
+      "aliases": [
+        "kaizen"
+      ]
+    },
+    "pdca": {
+      "label": "Ciclo PHVA",
+      "query": "ASQ PDCA plan do check act continuous improvement",
+      "aliases": [
+        "phva",
+        "pdca",
+        "ciclo de deming"
+      ]
+    },
+    "oee": {
+      "label": "Eficiencia de los equipos",
+      "query": "NIST OEE overall equipment effectiveness manufacturing",
+      "aliases": [
+        "oee",
+        "eficiencia global de los equipos"
+      ]
+    },
+    "lean": {
+      "label": "Manufactura esbelta",
+      "query": "NIST ASQ lean manufacturing waste principles",
+      "aliases": [
+        "lean",
+        "manufactura esbelta"
+      ]
+    },
+    "ishikawa": {
+      "label": "Diagrama de Ishikawa",
+      "query": "ASQ fishbone cause and effect diagram",
+      "aliases": [
+        "ishikawa",
+        "espina de pescado"
+      ]
+    },
+    "pareto": {
+      "label": "Diagrama de Pareto",
+      "query": "ASQ Pareto chart quality",
+      "aliases": [
+        "pareto"
+      ]
+    },
+    "haccp": {
+      "label": "Análisis de peligros y puntos críticos",
+      "query": "FAO WHO FDA HACCP food hazard critical control points",
+      "aliases": [
+        "haccp",
+        "appcc",
+        "puntos criticos"
+      ]
+    },
+    "bpm": {
+      "label": "Buenas prácticas de manufactura",
+      "query": "FDA FAO good manufacturing practices food",
+      "aliases": [
+        "bpm",
+        "buenas practicas de manufactura"
+      ]
+    },
+    "iso9001": {
+      "label": "ISO 9001",
+      "query": "ISO quality management systems ISO 9001 overview",
+      "aliases": [
+        "iso 9001",
+        "iso9001"
+      ]
+    },
+    "iso22000": {
+      "label": "ISO 22000",
+      "query": "ISO food safety management ISO 22000 overview",
+      "aliases": [
+        "iso 22000",
+        "iso22000"
+      ]
+    },
+    "trazabilidad": {
+      "label": "Trazabilidad alimentaria",
+      "query": "FAO FDA food traceability lot identification",
+      "aliases": [
+        "trazabilidad",
+        "traceability"
+      ]
+    },
+    "alergenos": {
+      "label": "Alérgenos alimentarios",
+      "query": "FDA FAO food allergens cross contact management",
+      "aliases": [
+        "alergeno",
+        "alergenos",
+        "alergia alimentaria"
+      ]
+    },
+    "actividad_agua": {
+      "label": "Actividad de agua",
+      "query": "FDA food water activity low moisture foods spices",
+      "aliases": [
+        "actividad de agua",
+        "water activity"
+      ]
+    },
+    "granulometria": {
+      "label": "Granulometría",
+      "query": "FAO spice grinding particle size sieving quality",
+      "aliases": [
+        "granulometria",
+        "tamano de particula"
+      ]
+    },
+    "aceites_esenciales": {
+      "label": "Aceites esenciales de especias",
+      "query": "FAO spices volatile essential oil composition food quality",
+      "aliases": [
+        "aceite esencial",
+        "aceites esenciales"
+      ]
+    },
+    "salmonella": {
+      "label": "Salmonella en alimentos",
+      "query": "FDA FAO Salmonella spices low moisture foods food safety",
+      "aliases": [
+        "salmonella"
+      ]
+    },
+    "micotoxinas": {
+      "label": "Micotoxinas",
+      "query": "FAO WHO mycotoxins spices food safety",
+      "aliases": [
+        "micotoxina",
+        "micotoxinas",
+        "aflatoxina",
+        "aflatoxinas"
+      ]
+    },
+    "esterilizacion": {
+      "label": "Tratamiento y descontaminación de especias",
+      "query": "FAO FDA spices decontamination steam treatment microbial reduction",
+      "aliases": [
+        "esterilizacion",
+        "descontaminacion",
+        "tratamiento termico"
+      ]
+    },
+    "rodamientos": {
+      "label": "Rodamientos industriales",
+      "query": "NIST industrial bearings machinery preventive maintenance",
+      "aliases": [
+        "rodamiento",
+        "rodamientos",
+        "balero",
+        "baleros"
+      ]
+    },
+    "mantenimiento_preventivo": {
+      "label": "Mantenimiento preventivo",
+      "query": "NIST preventive maintenance industrial equipment",
+      "aliases": [
+        "mantenimiento preventivo"
+      ]
+    },
+    "indicadores": {
+      "label": "Indicadores de producción",
+      "query": "NIST manufacturing key performance indicators quality productivity",
+      "aliases": [
+        "indicadores de produccion",
+        "kpi",
+        "kpis"
+      ]
+    },
+    "balance_materia": {
+      "label": "Balance de materia",
+      "query": "FAO food processing mass balance yield manufacturing",
+      "aliases": [
+        "balance de materia",
+        "balance de masa",
+        "rendimiento de produccion"
+      ]
+    },
+    "lote": {
+      "label": "Lotes y trazabilidad",
+      "query": "FDA FAO food batch lot traceability identification",
+      "aliases": [
+        "lote",
+        "lotes"
+      ]
+    }
+  },
+  "aspects": {
+    "general": {
+      "label": "Información general",
+      "query": "identification properties origin culinary and food industry uses"
+    },
+    "origen": {
+      "label": "Origen e historia",
+      "query": "historical origin native range early cultivation domestication culinary history distinguish documented facts from uncertain traditions"
+    },
+    "usos": {
+      "label": "Usos alimentarios e industriales",
+      "query": "culinary food manufacturing industrial uses sensory functions"
+    },
+    "propiedades": {
+      "label": "Características y composición",
+      "query": "botanical identification composition sensory properties food ingredient"
+    },
+    "almacenamiento": {
+      "label": "Almacenamiento y conservación",
+      "query": "food storage moisture temperature light shelf life stability quality guidance"
+    },
+    "calidad": {
+      "label": "Calidad e inocuidad",
+      "query": "food quality authenticity adulteration safety hazards specifications"
+    },
+    "proceso": {
+      "label": "Procesamiento y molienda",
+      "query": "food processing grinding milling sieving quality sensory properties"
+    },
+    "comparacion": {
+      "label": "Comparación de ingredientes",
+      "query": "compare botanical identification culinary uses sensory properties differences food ingredients"
+    }
+  },
+  "domains": [
+    "asq.org",
+    "fda.gov",
+    "fao.org",
+    "nist.gov",
+    "iso.org",
+    "lean.org",
+    "ihi.org",
+    "osha.gov",
+    "cdc.gov",
+    "kew.org",
+    "usda.gov",
+    "si.edu",
+    "unam.mx",
+    "gob.mx",
+    "who.int",
+    "efsa.europa.eu",
+    "ema.europa.eu",
+    "ncbi.nlm.nih.gov",
+    "purdue.edu",
+    "umn.edu",
+    "wisc.edu",
+    "oregonstate.edu"
+  ]
+}

@@ -1,0 +1,50 @@
+ASISTENTE CONVERSACIONAL DE WHATSAPP
+
+Se administra en Sistema de Gestión > WhatsApp, con una cuenta Admin.
+Se conserva la instancia produccion2 y el grupo autorizado existente.
+No requiere otra cuenta, número, API de IA ni un flujo n8n adicional.
+
+El modo elegido es «Al mencionarlo, escribir Asistente o responderle».
+Un participante autorizado puede escribir:
+  Asistente, ¿qué documentos tienes disponibles?
+  Asistente, resume DF Almacén.
+  Asistente, ¿qué relación tiene con DF Molienda?
+  Asistente, envíame el reporte de DF Molienda.
+También puede mencionar con @ al número conectado o usar Responder sobre
+una salida real del bot de las últimas 24 horas. La identificación LID
+alternativa de la cuenta se aprende de sus propios eventos verificados.
+En un chat directo basta con preguntar normalmente.
+
+Las funciones de lista, selección, resumen y PDF se resuelven únicamente
+sobre archivos autorizados, vigentes y no archivados. Un nombre ambiguo
+provoca una aclaración; se puede responder con el nombre o el número de
+esa lista. Los comandos anteriores continúan disponibles como atajos.
+
+El contexto se separa por instancia, chat y número. Como máximo se conservan
+tres intercambios breves utilizables durante 24 horas de inactividad; se
+usan como historial dos intercambios en cada consulta a Groq. Cada turno
+registra la huella de los textos usados: un cambio de contenido vigente o
+una revocación impide reutilizarlo. No se incorporan mensajes de otros
+participantes como historial de la persona que pregunta.
+
+«Asistente, nueva conversación» borra el contexto de ese número y chat.
+«Asistente, consultar todos los documentos» restablece el alcance a la
+biblioteca autorizada. Las tablas conversaciones_bot e identidades_bot se
+crean de forma aditiva dentro del estado SQLite privado del agente; los
+respaldos existentes ya incluyen ese archivo.
+
+Se conservan filtros de instancia, grupo y remitente, caducidad de eventos,
+deduplicación y seis solicitudes por minuto y persona. Las salidas llevan
+la firma Asistente documental y se registran antes de enviar para evitar
+bucles por mensajes propios. Los avisos de producción siguen en su flujo.
+
+Groq recibe el texto autorizado y el historial breve, sin teléfonos,
+credenciales ni la conversación general del grupo. Las respuestas mantienen
+el presupuesto de salida del puente compartido, con un reintento compacto
+si se alcanza el límite. Los PDF se generan localmente desde el original
+vigente cuando está disponible. Las fotos nuevas se analizan en la web.
+
+Pruebas realizadas con documentos y teléfonos ficticios: filtrado, nombres,
+aclaraciones, contexto por persona, revocación, revisiones, duplicados,
+límites, entrega PDF a un receptor HTTP local y prevención de ecos. La prueba
+de Groq se ejecuta sin enviar mensajes a WhatsApp.

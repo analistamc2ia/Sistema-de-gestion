@@ -1,0 +1,82 @@
+{
+  "updatedAt": "2026-11-04T16:48:03.000Z",
+  "createdAt": "2026-10-23T00:02:36.073Z",
+  "id": "SgErroresDocumentos26",
+  "name": "Seguimiento - errores de documentos",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "id": "0642b74d-ec49-47b1-bbd9-35fc904a7aa3",
+      "name": "Error de un documento",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1f3198ac-c233-41b9-bf92-7237b28727ee",
+      "name": "Registrar error de procesamiento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1/sistema/api/documentos_estado.php",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {execution_id:String($json.execution?.id || ''),estado:'error'} }}",
+        "options": {
+          "timeout": 15000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SgInternalApi26",
+          "name": "Sistema interno - protegido"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error de un documento": {
+      "main": [
+        [
+          {
+            "node": "Registrar error de procesamiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "staticData": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "66bbf4d3-382f-4e2a-853f-4b195b36f4e7",
+  "activeVersionId": "66bbf4d3-382f-4e2a-853f-4b195b36f4e7",
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

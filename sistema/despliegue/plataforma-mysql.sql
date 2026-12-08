@@ -1,0 +1,40 @@
+CREATE TABLE doc_documentos (
+ id VARCHAR(64) NOT NULL PRIMARY KEY,name VARCHAR(190) NOT NULL,
+ name_exact VARBINARY(760) GENERATED ALWAYS AS (CAST(name AS BINARY)) STORED,
+ name_nocase VARBINARY(760) GENERATED ALWAYS AS (CAST(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(name,'A','a'),'B','b'),'C','c'),'D','d'),'E','e'),'F','f'),'G','g'),'H','h'),'I','i'),'J','j'),'K','k'),'L','l'),'M','m'),'N','n'),'O','o'),'P','p'),'Q','q'),'R','r'),'S','s'),'T','t'),'U','u'),'V','v'),'W','w'),'X','x'),'Y','y'),'Z','z') AS BINARY)) STORED,
+ area TEXT NOT NULL DEFAULT '',current_version VARCHAR(64) NULL,archived INT NOT NULL DEFAULT 0,
+ created_by VARCHAR(191) NOT NULL,created VARCHAR(32) NOT NULL,
+ UNIQUE KEY doc_name(name_exact), KEY doc_name_nocase(name_nocase)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE doc_versiones (
+ id VARCHAR(64) NOT NULL PRIMARY KEY,document_id VARCHAR(64) NOT NULL,sequence INT NOT NULL,
+ digest VARCHAR(64) NOT NULL,revision TEXT NOT NULL DEFAULT '',original_path TEXT NOT NULL,text_path TEXT NOT NULL,
+ created_by VARCHAR(191) NOT NULL,created VARCHAR(32) NOT NULL,imported INT NOT NULL DEFAULT 0,approved INT NOT NULL DEFAULT 1,
+ UNIQUE KEY doc_digest(document_id,digest),UNIQUE KEY doc_sequence(document_id,sequence),
+ CONSTRAINT fk_version_document FOREIGN KEY(document_id) REFERENCES doc_documentos(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE doc_trabajos (
+ id VARCHAR(64) NOT NULL PRIMARY KEY,owner VARCHAR(191) NOT NULL,name VARCHAR(190) NOT NULL,
+ name_nocase VARBINARY(760) GENERATED ALWAYS AS (CAST(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(name,'A','a'),'B','b'),'C','c'),'D','d'),'E','e'),'F','f'),'G','g'),'H','h'),'I','i'),'J','j'),'K','k'),'L','l'),'M','m'),'N','n'),'O','o'),'P','p'),'Q','q'),'R','r'),'S','s'),'T','t'),'U','u'),'V','v'),'W','w'),'X','x'),'Y','y'),'Z','z') AS BINARY)) STORED,
+ active_name VARBINARY(760) GENERATED ALWAYS AS (CASE WHEN status NOT IN ('listo','error','revision_pendiente') THEN CAST(name AS BINARY) ELSE NULL END) STORED,
+ area TEXT NOT NULL,staged_path TEXT NOT NULL,digest VARCHAR(64) NOT NULL,version_id VARCHAR(64) NOT NULL,status VARCHAR(40) NOT NULL,
+ error LONGTEXT NOT NULL DEFAULT '',notice LONGTEXT NOT NULL DEFAULT '',send_email INT NOT NULL DEFAULT 0,
+ recipients TEXT NOT NULL DEFAULT '',execution_id VARCHAR(191) NOT NULL DEFAULT '',attempt INT NOT NULL DEFAULT 1,
+ created VARCHAR(32) NOT NULL,updated VARCHAR(32) NOT NULL,can_publish INT NOT NULL DEFAULT 0,
+ UNIQUE KEY doc_active_name(active_name),KEY doc_owner(owner,created),KEY doc_execution(execution_id),KEY doc_job_name(name_nocase)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE doc_auditoria (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,user_id VARCHAR(191) NOT NULL,action VARCHAR(80) NOT NULL,
+ document_id VARCHAR(64) NOT NULL,version_id VARCHAR(64) NOT NULL,created VARCHAR(32) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_eventos (
+ id VARCHAR(191) NOT NULL PRIMARY KEY,persona VARCHAR(191) NOT NULL,estado VARCHAR(80) NOT NULL,creado BIGINT NOT NULL,terminado BIGINT NULL,caracteres BIGINT DEFAULT 0,
+ KEY wa_persona_fecha(persona,creado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_sesiones (id VARCHAR(191) NOT NULL PRIMARY KEY,documento TEXT NOT NULL,actualizado BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_salidas (id VARCHAR(191) NOT NULL PRIMARY KEY,chat VARCHAR(191) NOT NULL,mensaje VARCHAR(191) NOT NULL DEFAULT '',huella VARCHAR(191) NOT NULL,creado BIGINT NOT NULL,KEY wa_chat_fecha(chat,creado)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_conversaciones (id VARCHAR(191) NOT NULL PRIMARY KEY,datos LONGTEXT NOT NULL,actualizado BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_identidades (jid VARCHAR(191) NOT NULL PRIMARY KEY,actualizado BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE wa_cuotas (modelo VARCHAR(191) NOT NULL PRIMARY KEY,hasta BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE ia_cuotas (modelo VARCHAR(191) NOT NULL PRIMARY KEY,datos LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE sg_storage (id INT NOT NULL PRIMARY KEY,version INT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

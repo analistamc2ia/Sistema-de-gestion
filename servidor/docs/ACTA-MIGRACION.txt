@@ -1,0 +1,52 @@
+VERIFICACION DE MIGRACION - 4 DE NOVIEMBRE DE 2026
+
+Destino: http://10.17.9.123/sistema/
+n8n: http://10.17.9.123:5678/
+
+DATOS CONSERVADOS
+Copia final de origen tomada el 4 de noviembre a las 10:38 de Guadalajara.
+7 cuentas, 40 conversaciones y 134 mensajes de IA en esa copia.
+12 documentos en el catalogo, de los cuales 10 aparecen disponibles.
+119 fragmentos en el indice de busqueda documental.
+11 flujos, 7 credenciales cifradas y 29 registros de ejecucion de n8n.
+Las consultas posteriores a la migracion agregan nuevos registros en el servidor.
+
+PRUEBAS COMPLETADAS
+Inicio de sesion real con la cuenta administradora del usuario.
+Indicadores: Groq, busqueda local, ChromaDB, n8n y WhatsApp disponibles.
+Extraccion de texto e imagenes en PDF, Word y Excel con archivos de prueba.
+Conversion de una pagina PDF a imagen mediante Ghostscript.
+Generacion de un reporte PDF de 44,829 bytes desde datos de prueba.
+Respuesta real de Groq a una consulta breve.
+Consulta desde la pagina sobre DF_Almacen.pdf con respuesta y fuente [D1].
+Green API: receptor escuchando, vinculo autorizado y permisos de grupos conservados.
+Evolution: conexion de WhatsApp en estado open.
+No se enviaron correos ni mensajes manuales de prueba a terceros.
+La pagina de acceso de MejoraContinua sigue respondiendo.
+Las rutas privadas del proyecto responden con acceso denegado desde la web.
+
+RESPALDO VERIFICADO
+Primer archivo: respaldo-20261104-175457-3d1e55.zip
+Carpeta: /srv/sistema/respaldos
+Tamano: 28,996,419 bytes.
+SHA256: 554b676c998ec1e2ce4ae899e65062a4045eedce44d5a30680bd953168d6b084
+1261 archivos comprobados; restauraciones de prueba de MySQL y PostgreSQL
+correctas; integridad de 6 bases SQLite comprobada.
+Paquete Docker asociado: imagenes-f782f7122282c209.tar.
+Los nombres de respaldo usan la hora UTC del proceso; la pagina muestra
+la hora local de Guadalajara. El horario automatico es 18:30 Guadalajara.
+Se genera otro respaldo al guardar los textos finales de la migracion.
+
+COPIA LOCAL
+Los cuatro contenedores locales del sistema quedaron detenidos.
+Las cuatro tareas SistemaGestion de inicio, Green API, limpieza y respaldo
+quedaron deshabilitadas. Sus definiciones originales estan guardadas en:
+C:\xampp\sistema-private\ops\despliegue-20261104\tareas-locales
+Los archivos, bases y respaldos originales de la computadora se conservan.
+No volver a iniciar la copia local para trabajar en paralelo con el servidor.
+
+ALCANCE DE LAS PRUEBAS
+No se realizo una prueba de carga con usuarios concurrentes ni un reinicio
+de la VM, para no interrumpir la plataforma de la empresa.
+Los servicios y temporizadores del sistema tienen inicio automatico habilitado.
+Se mantienen las limitaciones de RAM y red descritas en GUIA-SERVIDOR.txt.

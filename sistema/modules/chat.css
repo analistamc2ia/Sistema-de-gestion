@@ -1,0 +1,26 @@
+/* El chat comparte la cabecera, el tema y la navegación del sistema. */
+body.system-chat-page{height:100dvh;min-height:0;overflow:hidden}
+.system-chat-page>.main{height:100dvh;min-height:0;overflow:hidden}
+.chat-integrated{height:auto;min-height:0;flex:1}
+.chat-topbar .topbar-right{gap:16px}
+.chat-connection{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);white-space:nowrap}
+.chat-connection .ia-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.chat-connection .ia-dot.cargando{background:var(--warning)}
+.chat-connection .ia-dot.listo{background:var(--success)}
+.chat-connection .ia-dot.error{background:var(--error)}
+.chat-upload{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;background:var(--surface);border:1px solid var(--border);border-radius:7px;text-decoration:none;color:var(--text);font-size:11px;white-space:nowrap}
+.chat-upload:hover{border-color:var(--accent);background:var(--surface2)}
+.chat-integrated .messages{min-height:0}
+.chat-integrated .bubble-wrap{max-width:min(90%,760px)}
+.chat-integrated .doc-header>div{min-width:0}
+.chat-integrated .doc-header-name{overflow-wrap:anywhere}
+.chat-integrated .doc-header.show{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.chat-integrated .doc-header-name{max-width:none;white-space:normal}
+.chat-integrated .btn-resumen{margin-left:0}
+.chat-integrated .input-area{max-height:65%;overflow-y:auto}
+.chat-integrated .chat-library{min-height:0}
+@media(max-width:740px){.chat-topbar .topbar-right{gap:10px}.chat-connection{font-size:10px}.chat-upload{padding:8px}.chat-upload span{display:none}}
+@media(max-width:1150px){body.system-chat-page{--nav-width:214px}}
+@media(max-width:920px) and (min-width:641px){body.system-chat-page{--nav-width:76px}}
+@media(max-width:640px){body.system-chat-page{--nav-width:0px}}
+@media(max-width:540px){.chat-connection #ia-status-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.chat-integrated .chat-library{max-height:175px}.chat-integrated .doc-header-name{max-width:100%;white-space:normal}.chat-integrated .doc-header{gap:8px}.chat-integrated .empty-chat{min-height:0}.chat-integrated .empty-chat>span{display:none}.chat-integrated .empty-chat h2{font-size:18px}.chat-integrated .input-area{max-height:60%}}

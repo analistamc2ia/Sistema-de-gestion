@@ -1,0 +1,16 @@
+[Unit]
+Description=Base de datos exclusiva del Sistema de Gestion
+After=network.target
+[Service]
+Type=simple
+User=sistema-db
+Group=sistema-db
+RuntimeDirectory=sistema-db
+RuntimeDirectoryMode=0755
+ExecStart=/usr/sbin/mariadbd --defaults-file=/etc/sistema-mariadb.cnf
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=90
+MemoryHigh=180M
+[Install]
+WantedBy=multi-user.target

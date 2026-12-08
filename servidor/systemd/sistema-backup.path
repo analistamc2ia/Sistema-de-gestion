@@ -1,0 +1,7 @@
+[Unit]
+Description=Solicitud de respaldo desde la administracion
+[Path]
+PathExists=/srv/sistema/sistema-private/ops/backup.request
+Unit=sistema-backup.service
+[Install]
+WantedBy=multi-user.target
